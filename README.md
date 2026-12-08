@@ -28,7 +28,13 @@ Requires **Python 3.10+**. No third-party dependencies.
 pip install hexlang
 ```
 
-or straight from this repository:
+Not on PyPI yet — install straight from this repository instead:
+
+```bash
+pip install "hexlang @ https://github.com/vasyaleshchikov-dot/hexlang/archive/refs/heads/main.zip"
+```
+
+or clone and run in place:
 
 ```bash
 git clone https://github.com/vasyaleshchikov-dot/hexlang.git
@@ -41,6 +47,9 @@ Optionally, as an editable install:
 ```bash
 pip install -e .
 ```
+
+Prebuilt `hexlang-0.4.0-py3-none-any.whl` and the VS Code extension are attached
+to [Releases](https://github.com/vasyaleshchikov-dot/hexlang/releases).
 
 ---
 
@@ -174,7 +183,9 @@ which is a different project. See `LANGUAGE.md` §6 for the full analysis.
 ## Tools
 
 - **VS Code extension** — draw programs on a hex grid, run with `F5`, no
-  terminal. Install the packaged `.vsix`, or build it from `vscode/`:
+  terminal. Download `hexlang-0.4.0.vsix` from
+  [Releases](https://github.com/vasyaleshchikov-dot/hexlang/releases) and run
+  `code --install-extension hexlang-0.4.0.vsix`, or build it from `vscode/`:
   `npm install && npm run compile && npx vsce package`.
 - **Hexlang Studio** (desktop) — one click: starts the server, opens a window,
   stops the server on close. Two modes: pattern drawing and a `.hl` editor with

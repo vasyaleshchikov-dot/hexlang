@@ -8,7 +8,8 @@ dynamic = ["version"]
 description = "A tiny stack language whose source is drawn on a hexagonal grid (Hex Casting-inspired)."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "hexlang contributors" }]
 keywords = [
     "language",
@@ -24,7 +25,6 @@ classifiers = [
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Intended Audience :: Education",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",

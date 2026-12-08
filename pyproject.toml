@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hexlang"
+dynamic = ["version"]
+description = "A tiny stack language whose source is drawn on a hexagonal grid (Hex Casting-inspired)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "hexlang contributors" }]
+keywords = [
+    "language",
+    "interpreter",
+    "stack-machine",
+    "hex",
+    "esolang",
+    "hexcasting",
+    "visual-programming",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Interpreters",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/vasyaleshchikov-dot/hexlang"
+Documentation = "https://github.com/vasyaleshchikov-dot/hexlang/blob/main/hexlang/LANGUAGE.md"
+Source = "https://github.com/vasyaleshchikov-dot/hexlang"
+Issues = "https://github.com/vasyaleshchikov-dot/hexlang/issues"
+Changelog = "https://github.com/vasyaleshchikov-dot/hexlang/blob/main/CHANGELOG.md"
+
+[project.scripts]
+hexlang = "hexlang.cli:main"
+
+[tool.setuptools]
+packages = ["hexlang", "hexlang.book", "hexlang.tests"]
+
+[tool.setuptools.package-dir]
+hexlang = "hexlang"
+"hexlang.book" = "hexlang/book"
+"hexlang.tests" = "hexlang/tests"
+
+[tool.setuptools.dynamic]
+version = { attr = "hexlang.__version__" }
+
+[tool.setuptools.package-data]
+hexlang = [
+    "*.md",
+    "*.json",
+    "editor/*.html",
+    "editor/*.js",
+    "editor/*.css",
+    "editor/*.md",
+    "studio/*.html",
+    "studio/*.js",
+    "studio/*.css",
+    "studio/*.md",
+    "studio/*.ico",
+    "examples/*.hex",
+    "examples/*.hl",
+    "examples/*.json",
+    "examples/*.svg",
+]
+"hexlang.book" = ["*.html", "*.css", "*.js", "*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["hexlang/tests"]
+python_files = ["test_*.py"]

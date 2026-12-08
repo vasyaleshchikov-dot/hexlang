@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hexlang — визуальный редактор</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>Hexlang</h1>
+        <p>рисуй узоры, собирай программу</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="runBtn" class="primary" type="button">Запустить</button>
+      <button id="clearBtn" type="button">Очистить</button>
+      <button id="helpBtn" type="button">Помощь</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel drawing-panel">
+      <div class="panel-head">
+        <h2>Сетка</h2>
+        <div class="hint" id="drawHint">Зажми кнопку и веди: направление задаёт угол. Точки появляются у курсора.</div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="grid" width="720" height="640" aria-label="Гексагональная сетка для рисования узора"></canvas>
+      </div>
+      <div class="current">
+        <div class="sig">
+          <span class="label">Паттерн</span>
+          <code id="currentSig">—</code>
+        </div>
+        <div class="sig">
+          <span class="label">Действие</span>
+          <code id="currentAction">нарисуй узор</code>
+        </div>
+      </div>
+      <div class="draw-actions">
+        <button id="undoStroke" type="button">Отменить штрих</button>
+        <button id="newPattern" type="button">Новый узор</button>
+        <button id="finishPattern" class="primary" type="button">Добавить в программу</button>
+        <label class="check">
+          <input id="autoAdd" type="checkbox" checked>
+          добавлять при отпускании
+        </label>
+      </div>
+    </section>
+
+    <section class="panel program-panel">
+      <div class="panel-head">
+        <h2>Программа</h2>
+        <span class="counter" id="patternCount">0 узоров</span>
+      </div>
+      <ol id="programList" class="program-list"></ol>
+      <div class="program-actions">
+        <button id="deleteLast" type="button">Удалить последний</button>
+        <button id="moveUp" type="button">Выше</button>
+        <button id="moveDown" type="button">Ниже</button>
+      </div>
+      <div class="io">
+        <label class="field">
+          <span>Готовое действие</span>
+          <select id="actionSelect">
+            <option value="">— выбери действие —</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Число → узор</span>
+          <div class="inline">
+            <input id="numberInput" type="text" inputmode="decimal" placeholder="42 или 4.5">
+            <button id="numberBtn" type="button">Добавить</button>
+          </div>
+        </label>
+        <div class="inline">
+          <button id="exportBtn" type="button">Экспорт .hex</button>
+          <button id="importBtn" type="button">Импорт .hex</button>
+          <input id="importFile" type="file" accept=".hex,text/plain" hidden>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel output-panel">
+      <div class="panel-head">
+        <h2>Вывод</h2>
+        <span class="status" id="status">готов</span>
+      </div>
+      <pre id="output" class="output" aria-live="polite"></pre>
+      <div class="stack-line">
+        <span class="label">Стек</span>
+        <code id="stack">[]</code>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="helpDialog">
+    <h2>Как рисовать</h2>
+    <ul>
+      <li>Зажми кнопку мыши на пустом месте — появится стартовая точка.</li>
+      <li>Веди мышь. Направление выбирается по углу, а не попаданием в точку: шесть секторов по 60°.</li>
+      <li>Точки показываются только вокруг курсора, как в Hex Casting.</li>
+      <li>Потяни назад по последнему отрезку — он отменится.</li>
+      <li>Отпусти кнопку — узор готов и (если включена галочка) сразу добавлен в программу.</li>
+      <li>Поворот всего узора не важен: действие определяется последовательностью углов.</li>
+      <li>Числа можно не рисовать: введи число в поле «Число → узор».</li>
+    </ul>
+    <h2>Управление</h2>
+    <ul>
+      <li><kbd>Enter</kbd> — добавить текущий узор.</li>
+      <li><kbd>Backspace</kbd> — отменить последний штрих.</li>
+      <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> — запустить программу.</li>
+    </ul>
+    <div class="inline"><button id="closeHelp" class="primary" type="button">Закрыть</button></div>
+  </dialog>
+
+  <script src="editor.js"></script>
+</body>
+</html>

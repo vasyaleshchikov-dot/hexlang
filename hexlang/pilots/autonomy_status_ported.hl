@@ -1,0 +1,42 @@
+import json;
+from collections import Counter as Counter;
+from pathlib import Path as Path;
+let ROOT = Path("C:\\Users\\KATANA\\Desktop\\claudeee\\assistant\\agent-autonomy\\status.py").resolve().parent.parent.parent;
+let INBOX = ((((ROOT / "assistant") / "agent-board") / "data") / "inbox.json");
+let LOG = (((ROOT / "assistant") / "agent-autonomy") / "approval-log.md");
+def main() {
+    if (not INBOX.exists()) {
+        print("Inbox: not initialized");
+        return null;
+    }
+    try {
+        let data = json.loads(INBOX.read_text(encoding="utf-8"));
+    } catch error {
+        print("Inbox: corrupt JSON (needs recovery)");
+        return null;
+    }
+    if (not isinstance(data, list)) {
+        print("Inbox: unexpected format");
+        return null;
+    }
+    let statuses = Counter([str(x.get("status", "pending")) for x in data if isinstance(x, dict)]);
+    let kinds = Counter([str(x.get("kind", "?")) for x in data if isinstance(x, dict)]);
+    print("Quiet Autonomy Mode: ACTIVE");
+    print(("Proposals total: " + str(len(data))));
+    print(("Statuses: " + str(dict(statuses))));
+    print(("Kinds: " + str(dict(kinds))));
+    let pending = [x for x in data if (isinstance(x, dict) and (str(x.get("status")) == "pending"))];
+    print(("Pending approvals: " + str(len(pending))));
+    for x in pending[:10] {
+        print(("  - " + str(x.get("id")) + " [" + str(x.get("kind")) + "] " + str(x.get("task", ""))));
+    }
+    if LOG.exists() {
+        let lines = LOG.read_text(encoding="utf-8").splitlines();
+        print(("Audit log entries: " + str(len([l for l in lines if l.startswith("- ")]))));
+    } else {
+        print("Audit log: none");
+    }
+}
+if (__name__ == "__main__") {
+    main();
+}

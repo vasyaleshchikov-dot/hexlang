@@ -1,0 +1,75 @@
+# Pilot port of assistant/agent-autonomy/status.py
+# Read-only status summary for Quiet Autonomy Mode.
+#
+# Путь задаётся переменной окружения HEXLANG_PILOT_ROOT, чтобы файл можно
+# было запускать на любой машине; по умолчанию — текущий каталог.
+#   HEXLANG_PILOT_ROOT=/path/to/claudeee python -m hexlang hl autonomy_status.hl
+
+import os;
+let root = os.getenv("HEXLANG_PILOT_ROOT", ".");
+let inbox_path = root + "/assistant/agent-board/data/inbox.json";
+let log_path = root + "/assistant/agent-autonomy/approval-log.md";
+
+if not exists(inbox_path) {
+    print("Inbox: not initialized");
+} else {
+    let data = read_json(inbox_path);
+    if not type(data) == list {
+        print("Inbox: unexpected format");
+    } else {
+        let total = len(data);
+        let pending = 0;
+        let statuses = {};
+        let kinds = {};
+        for item in data {
+            if type(item) == "dict" {
+                let status = "pending";
+                if "status" in item {
+                    status = str(item["status"]);
+                }
+                if status in statuses {
+                    statuses[status] = statuses[status] + 1;
+                } else {
+                    statuses[status] = 1;
+                }
+                let kind = "?";
+                if "kind" in item {
+                    kind = str(item["kind"]);
+                }
+                if kind in kinds {
+                    kinds[kind] = kinds[kind] + 1;
+                } else {
+                    kinds[kind] = 1;
+                }
+                if status == "pending" {
+                    pending = pending + 1;
+                }
+            }
+        }
+        print("Quiet Autonomy Mode: ACTIVE");
+        print("Proposals total: " + str(total));
+        print("Statuses: " + str(statuses));
+        print("Kinds: " + str(kinds));
+        print("Pending approvals: " + str(pending));
+        let shown = 0;
+        for item in data {
+            if type(item) == "dict" and str(item["status"]) == "pending" and shown < 10 {
+                print("  - " + str(item["id"]) + " [" + str(item["kind"]) + "] " + str(item["task"]));
+                shown = shown + 1;
+            }
+        }
+    }
+}
+
+if exists(log_path) {
+    let lines = read_text(log_path).split("\n");
+    let entries = 0;
+    for line in lines {
+        if line.startswith("- ") {
+            entries = entries + 1;
+        }
+    }
+    print("Audit log entries: " + str(entries));
+} else {
+    print("Audit log: none");
+}

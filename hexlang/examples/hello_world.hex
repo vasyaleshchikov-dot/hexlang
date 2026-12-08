@@ -1,0 +1,69 @@
+# Hello, World! — пример для тестов и документации.
+# Каждый узел превращает код буквы в символ, wee приклеивает его.
+
+# H = 72
+south_east aqaawqeeea
+north_east www
+
+# e = 101
+south_east aqaaqeeaaw
+north_east www
+north_east wee
+
+# l = 108
+south_east aqaaweaqaa
+north_east www
+north_east wee
+
+# l = 108
+south_east aqaaweaqaa
+north_east www
+north_east wee
+
+# o = 111
+south_east aqaaqeeaqaw
+north_east www
+north_east wee
+
+# , = 44
+south_east aqaaweaa
+north_east www
+north_east wee
+
+#   = 32
+south_east aqaawqea
+north_east www
+north_east wee
+
+# W = 87
+south_east aqaaeeawaq
+north_east www
+north_east wee
+
+# o = 111
+south_east aqaaqeeaqaw
+north_east www
+north_east wee
+
+# r = 114
+south_east aqaawqeeaqa
+north_east www
+north_east wee
+
+# l = 108
+south_east aqaaweaqaa
+north_east www
+north_east wee
+
+# d = 100
+south_east aqaaqeeaa
+north_east www
+north_east wee
+
+# ! = 33
+south_east aqaawqeaw
+north_east www
+north_east wee
+
+north_east de
+north_east qqw

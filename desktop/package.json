@@ -1,0 +1,50 @@
+{
+  "name": "hexlang-desktop",
+  "version": "0.1.0",
+  "description": "Desktop hexagonal pattern editor for hexlang",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux"
+  },
+  "build": {
+    "appId": "com.hexlang.desktop",
+    "productName": "Hexlang Editor",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "assets/icon.icns"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "assets/icon.png"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^24.0.0"
+  },
+  "dependencies": {
+    "electron-store": "^8.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vasyaleshchikov-dot/hexlang.git",
+    "directory": "desktop"
+  },
+  "license": "MIT",
+  "private": true
+}

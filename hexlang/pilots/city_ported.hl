@@ -1,0 +1,138 @@
+# ported from emergence-world\city.py
+sys_path_add("C:\\Users\\KATANA\\Desktop\\claudeee\\emergence-world");
+import os;
+import signal;
+import subprocess;
+import sys;
+import time;
+from pathlib import Path as Path;
+let BASE = Path("C:\\Users\\KATANA\\Desktop\\claudeee\\emergence-world\\city.py").resolve().parent;
+let DATA = (BASE / "data");
+let PIDFILE = (DATA / "city.pid");
+def _ensure_data() {
+    DATA.mkdir(parents=true, exist_ok=true);
+}
+def cmd_start(argv) {
+    from config import from_args as from_args;
+    let (args, settings) = from_args(argv);
+    _ensure_data();
+    let daemon_args = [str(t) for t in argv if (str(t) not in {"start", "stop", "status", "pause", "resume", "logs", "report"})];
+    if PIDFILE.exists() {
+        try {
+            let pid = int(PIDFILE.read_text().strip());
+        } catch error {
+            let pid = null;
+        }
+        if ((pid != null) and _is_running(pid)) {
+            print(("Already running (pid=" + str(pid) + ")"));
+            return 0;
+        }
+    }
+    let flags = (getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "DETACHED_PROCESS", 0));
+    daemon_args = [str(t) for t in argv if (str(t) not in {"start", "stop", "status", "pause", "resume", "logs", "report"})];
+    let proc = subprocess.Popen(([sys.executable, str((BASE / "daemon.py"))] + daemon_args), cwd=str(BASE), stdout=(DATA / "city.stdout.log").open("w", encoding="utf-8"), stderr=subprocess.STDOUT, creationflags=flags, env=os.environ.copy());
+    PIDFILE.write_text(str(proc.pid), encoding="utf-8");
+    print(("Started (pid=" + str(proc.pid) + "), open http://" + str(settings.host) + ":" + str(settings.port)));
+    return 0;
+}
+def _is_running(pid) {
+    try {
+        os.kill(pid, 0);
+        return true;
+    } catch error {
+        return false;
+    }
+}
+def cmd_stop(argv) {
+    if (not PIDFILE.exists()) {
+        print("Not running");
+        return 0;
+    }
+    try {
+        let pid = int(PIDFILE.read_text().strip());
+    } catch error {
+        PIDFILE.unlink(missing_ok=true);
+        return 0;
+    }
+    try {
+        os.kill(pid, signal.SIGTERM);
+    } catch error {
+    }
+    time.sleep(1);
+    PIDFILE.unlink(missing_ok=true);
+    print("Stopped");
+    return 0;
+}
+def cmd_status(argv) {
+    if (not PIDFILE.exists()) {
+        print("status: stopped");
+        return 0;
+    }
+    let pid = int(PIDFILE.read_text().strip());
+    let running = _is_running(pid);
+    print(("status: " + str(("running" if running else "stopped")) + " pid=" + str(pid)));
+    return 0;
+}
+def cmd_pause(argv) {
+    DATA.mkdir(parents=true, exist_ok=true);
+    (DATA / "pause.flag").write_text("1", encoding="utf-8");
+    print("pause requested");
+    return 0;
+}
+def cmd_resume(argv) {
+    let p = (DATA / "pause.flag");
+    if p.exists() {
+        p.unlink();
+    }
+    print("resume requested");
+    return 0;
+}
+def cmd_logs(argv) {
+    let log = (DATA / "events.jsonl");
+    if (not log.exists()) {
+        print("no log yet");
+        return 0;
+    }
+    print(log.read_text(encoding="utf-8"));
+    return 0;
+}
+def cmd_report(argv) {
+    let p = (DATA / "world_state.json");
+    if p.exists() {
+        print(p.read_text(encoding="utf-8"));
+    } else {
+        print("no state yet");
+    }
+    return 0;
+}
+def main() {
+    let argv = sys.argv[1:];
+    from config import from_args as from_args;
+    let (args, _) = (from_args(argv) if argv else [null, null]);
+    let cmd = (args.command if args else "help");
+    if (cmd == "start") {
+        raise SystemExit(cmd_start(argv));
+    }
+    if (cmd == "stop") {
+        raise SystemExit(cmd_stop(argv));
+    }
+    if (cmd == "status") {
+        raise SystemExit(cmd_status(argv));
+    }
+    if (cmd == "pause") {
+        raise SystemExit(cmd_pause(argv));
+    }
+    if (cmd == "resume") {
+        raise SystemExit(cmd_resume(argv));
+    }
+    if (cmd == "logs") {
+        raise SystemExit(cmd_logs(argv));
+    }
+    if (cmd == "report") {
+        raise SystemExit(cmd_report(argv));
+    }
+    print("Usage: python city.py start|stop|status|pause|resume|logs|report");
+}
+if (__name__ == "__main__") {
+    main();
+}

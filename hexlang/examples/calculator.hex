@@ -1,0 +1,123 @@
+# КАЛЬКУЛЯТОР на hexlang (.hex)
+#
+# Настоящий калькулятор: он СПРАШИВАЕТ числа, а не печатает
+# заранее посчитанные ответы.
+#
+# Как запустить:
+#   python -m hexlang run "Текстовый документ.hex"
+#   или кнопка «Запустить» в VS Code
+#
+# Что вводить по очереди:
+#   1) первое число   (например 12)
+#   2) второе число   (например 30)
+#   3) номер действия: 1=сложить  2=вычесть  3=умножить
+#                       4=разделить 5=остаток
+#
+# Пример: 12, 30, 1  ->  42
+#
+# ---- узоры, из которых всё собрано ----
+#   north_east qqq      спросить число у пользователя
+#   south_east aqaa…    положить число (индекс слота или константа)
+#   north_east ew       сохранить в переменную (стек: значение, слот)
+#   north_east we       загрузить переменную (стек: слот)
+#   north_east waaw     a + b
+#   north_east wddw     a - b
+#   north_east waqaw    a * b
+#   north_east wdedw    a / b
+#   north_east addwaad  a % b
+#   north_east ad       a == b
+#   north_east eqw      True -> 1, False -> 0
+#   north_east waqaw    умножить (используется как логическое И)
+#   north_east de       напечатать и снять со стека
+
+# ---------- ввод: первое число a -> слот 0 ----------
+north_east qqq
+south_east aqaa
+north_east ew
+
+# ---------- ввод: второе число b -> слот 1 ----------
+north_east qqq
+south_east aqaaw
+north_east ew
+
+# ---------- ввод: номер действия 1..5 -> слот 2 ----------
+north_east qqq
+south_east aqaaww
+north_east ew
+
+# ---------- вычисление ----------
+# Для каждого действия печатаем результат, если номер совпал.
+# (op == N) даёт True/False, eqw превращает в 1/0, затем умножаем
+# на результат действия. Несовпавшие ветки дают 0.
+
+# ---------- +: сработает, если действие = 1 ----------
+south_east aqaaww
+north_east we
+south_east aqaaw
+north_east ad
+north_east eqw
+south_east aqaa
+north_east we
+south_east aqaaw
+north_east we
+north_east waaw
+north_east waqaw
+north_east eew
+
+# ---------- -: сработает, если действие = 2 ----------
+south_east aqaaww
+north_east we
+south_east aqaaww
+north_east ad
+north_east eqw
+south_east aqaa
+north_east we
+south_east aqaaw
+north_east we
+north_east wddw
+north_east waqaw
+north_east eew
+
+# ---------- *: сработает, если действие = 3 ----------
+south_east aqaaww
+north_east we
+south_east aqaawww
+north_east ad
+north_east eqw
+south_east aqaa
+north_east we
+south_east aqaaw
+north_east we
+north_east waqaw
+north_east waqaw
+north_east eew
+
+# ---------- /: сработает, если действие = 4 ----------
+south_east aqaaww
+north_east we
+south_east aqaawwa
+north_east ad
+north_east eqw
+south_east aqaa
+north_east we
+south_east aqaaw
+north_east we
+north_east wdedw
+north_east waqaw
+north_east eew
+
+# ---------- %: сработает, если действие = 5 ----------
+south_east aqaaww
+north_east we
+south_east aqaaq
+north_east ad
+north_east eqw
+south_east aqaa
+north_east we
+south_east aqaaw
+north_east we
+north_east addwaad
+north_east waqaw
+north_east eew
+
+north_east qqw

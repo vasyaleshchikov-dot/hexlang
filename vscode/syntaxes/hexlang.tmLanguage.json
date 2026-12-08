@@ -1,0 +1,44 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Hexlang",
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#metadata"
+    },
+    {
+      "include": "#direction"
+    },
+    {
+      "include": "#angles"
+    },
+    {
+      "include": "#number"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "match": "#.*$",
+      "name": "comment.line.hexlang"
+    },
+    "metadata": {
+      "match": "^---\\s*$",
+      "name": "comment.block.hexlang"
+    },
+    "direction": {
+      "match": "\\b(north_east|east|south_east|south_west|west|north_west)\\b",
+      "name": "keyword.control.hexlang"
+    },
+    "angles": {
+      "match": "[wqeads]+",
+      "name": "string.hexlang"
+    },
+    "number": {
+      "match": "\\b\\d+(\\.\\d+)?\\b",
+      "name": "constant.numeric.hexlang"
+    }
+  },
+  "scopeName": "source.hexlang"
+}

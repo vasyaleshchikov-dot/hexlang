@@ -1,0 +1,13 @@
+# Лишнее в пакет не кладём: только out/, syntaxes/ и файлы расширения
+src/**
+tmp/**
+node_modules/**
+*.vsix
+*.map
+.gitignore
+tsconfig.json
+check-webview.js
+check-real.js
+dump-html.js
+test-extension.js
+package-lock.json

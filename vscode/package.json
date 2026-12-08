@@ -1,0 +1,141 @@
+{
+  "name": "hexlang",
+  "displayName": "Hexlang — рисование программ на гекс-сетке",
+  "description": "Пишите программы hexlang, рисуя узоры на шестиугольной сетке. Запуск одной кнопкой, без терминала.",
+  "version": "0.4.0",
+  "publisher": "katana",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vasyaleshchikov-dot/hexlang.git",
+    "directory": "vscode"
+  },
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "hexlang",
+    "hex",
+    "hexcasting",
+    "visual programming",
+    "grid"
+  ],
+  "activationEvents": [
+    "onLanguage:hexlang",
+    "onCustomEditor:hexlang.hexViewer"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "hexlang",
+        "aliases": [
+          "Hexlang",
+          "hexlang"
+        ],
+        "extensions": [
+          ".hex"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "hexlang",
+        "scopeName": "source.hexlang",
+        "path": "./syntaxes/hexlang.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "hexlang.newProgram",
+        "title": "Hexlang: новая программа (рисовать)"
+      },
+      {
+        "command": "hexlang.openViewer",
+        "title": "Hexlang: открыть редактор узоров",
+        "icon": "$(symbol-color)"
+      },
+      {
+        "command": "hexlang.runProgram",
+        "title": "Hexlang: запустить программу",
+        "icon": "$(play)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "hexlang.openViewer",
+          "group": "navigation",
+          "when": "resourceExtname == .hex"
+        },
+        {
+          "command": "hexlang.runProgram",
+          "group": "navigation",
+          "when": "resourceExtname == .hex"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "hexlang.newProgram",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "hexlang.runProgram",
+        "key": "f5",
+        "when": "resourceExtname == .hex"
+      }
+    ],
+    "configuration": {
+      "title": "Hexlang",
+      "properties": {
+        "hexlang.root": {
+          "type": "string",
+          "default": "",
+          "description": "Папка, содержащая пакет hexlang (где лежит hexlang/__init__.py). Нужна для запуска программ."
+        },
+        "hexlang.python": {
+          "type": "string",
+          "default": "python",
+          "description": "Команда Python для запуска hexlang."
+        }
+      }
+    },
+    "customEditors": [
+      {
+        "viewType": "hexlang.hexViewer",
+        "displayName": "Редактор узоров hexlang",
+        "selector": [
+          {
+            "filenamePattern": "*.hex"
+          }
+        ],
+        "priority": "default"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.74.0",
+    "@types/node": "^18.x",
+    "typescript": "^5.0.0",
+    "@vscode/vsce": "^2.22.0"
+  },
+  "bugs": {
+    "url": "https://github.com/vasyaleshchikov-dot/hexlang/issues"
+  },
+  "homepage": "https://github.com/vasyaleshchikov-dot/hexlang#tools"
+}

@@ -1,0 +1,33 @@
+# Same scenario as world_driver.py, written in hexlang.
+# Classes in hexlang are dicts plus functions, so "S" is built by hand.
+
+def make_settings() {
+    let s = {"__class__": "S"};
+    s.agent_count = 3;
+    s.target_days = 2;
+    s.ticks_per_day = 10;
+    return s;
+}
+
+let agents = [];
+for i in range(3) {
+    agents.append(Agent("a" + str(i), "Agent" + str(i), "citizen", "p", "g"));
+}
+
+let world = World(make_settings(), agents);
+print("locations " + str(len(world.locations)));
+print("ids " + str(sorted(world.locations.keys())[:6]));
+let who = world.get_agent("a0");
+print("move " + world.apply_action(who, "move", {"location": "plaza"}));
+print("work " + world.apply_action(who, "work", {}));
+print("eat " + world.apply_action(who, "eat", {}));
+print("speak " + world.apply_action(who, "speak", {"text": "hello"}));
+print("gather " + world.apply_action(who, "gather", {}));
+print("state " + who.location + " " + str(who.credits) + " " + str(who.food_inventory));
+print("events " + str(len(world.events)));
+print("alive " + str(len(world.alive_agents())));
+print("occupied " + str(len(world.occupied)));
+print("actions " + str(len(world.actions_this_tick)));
+print("farm_food " + str(world.resources["farm"].food));
+let snapshot = world.state_snapshot();
+print("snapshot " + str(snapshot["day"]) + " " + str(snapshot["tick"]) + " " + str(snapshot["location_count"]) + " " + str(len(snapshot["agents"])));

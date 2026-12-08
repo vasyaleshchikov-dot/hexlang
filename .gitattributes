@@ -1,0 +1,26 @@
+# Normalize line endings in the repository
+* text=auto eol=lf
+
+# Explicit types
+*.py    text eol=lf
+*.md    text eol=lf
+*.toml  text eol=lf
+*.json  text eol=lf
+*.js    text eol=lf
+*.ts    text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.yml   text eol=lf
+*.hl    text eol=lf
+*.hex   text eol=lf
+
+# PowerShell keeps CRLF so it runs on older Windows PowerShell
+*.ps1   text eol=crlf
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+
+# Binary
+*.ico   binary
+*.png   binary
+*.svg   text eol=lf
+*.vsix  binary

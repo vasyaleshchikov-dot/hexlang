@@ -1,0 +1,34 @@
+# Великие узоры: один узор содержит блоки кода.
+# Соседняя ячейка задаёт роль блока:
+#   east=pre, north_east=guard, center=тело, south_west=else,
+#   south_east=catch, north_west=finally, west=repeat
+# Вызов: аргументы на стеке, затем @call <имя>.
+
+# Приветствие: тело собирает "Hi!" из символов.
+@great hi 0
+  center
+    south_east aqaawqeeea
+    north_east www
+    south_east aqaaqeeaaq
+    north_east www
+    north_east wee
+    south_east aqaawqeaw
+    north_east www
+    north_east wee
+    north_east de
+@end
+
+@call hi
+
+# count(n) печатает n три раза: ячейка west = «повторить тело 3 раза».
+@great count 1
+  center
+    south_east aqaa
+    north_east we
+    north_east de
+  west
+@end
+
+south_east aqaawww
+south_east aqaawwq
+@call count

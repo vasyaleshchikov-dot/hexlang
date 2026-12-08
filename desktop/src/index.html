@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hexlang Editor</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <button id="btnNew" title="New File (Ctrl+N)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M9 1v6h6v1h-7v-7h1zm-1 0v7h7v-1h-6v-6h-1zM2 3v11h7v-1h-6v-10h4v-1h-5z"/></svg>
+                </button>
+                <button id="btnOpen" title="Open File (Ctrl+O)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3v10h12v-7h-6l-2-2h-4zm0-1h5l2 2h5c.6 0 1 .4 1 1v9c0 .6-.4 1-1 1h-12c-.6 0-1-.4-1-1v-11c0-.6.4-1 1-1z"/></svg>
+                </button>
+                <button id="btnSave" title="Save (Ctrl+S)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M11 1v4h4v9h-12v-13h8zm-1 0h-7v13h10v-9h-3v-4zm-2 0v3h-4v-3h4z"/></svg>
+                </button>
+            </div>
+            
+            <div class="toolbar-separator"></div>
+            
+            <div class="toolbar-group">
+                <button id="btnRun" title="Run (F5)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6z"/></svg>
+                </button>
+                <button id="btnRunTrace" title="Run with Trace (F6)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6zM2 2h2v12h-2z"/></svg>
+                </button>
+            </div>
+            
+            <div class="toolbar-separator"></div>
+            
+            <div class="toolbar-group">
+                <button id="btnExportSvg" title="Export SVG">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l-4 4h3v4h2v-4h3zM2 11v2h12v-2z"/></svg>
+                </button>
+                <button id="btnExportPng" title="Export PNG">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l-4 4h3v4h2v-4h3zM2 11v2h12v-2z"/></svg>
+                </button>
+            </div>
+            
+            <div class="toolbar-separator"></div>
+            
+            <div class="toolbar-group">
+                <button id="btnZoomIn" title="Zoom In">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M7 1v6h-6v2h6v6h2v-6h6v-2h-6v-6z"/></svg>
+                </button>
+                <button id="btnZoomOut" title="Zoom Out">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M1 7v2h14v-2z"/></svg>
+                </button>
+                <button id="btnZoomReset" title="Reset Zoom">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14 7 7 0 000-14zm0 1a6 6 0 110 12 6 6 0 010-12z"/></svg>
+                </button>
+            </div>
+            
+            <div class="toolbar-filler"></div>
+            
+            <div class="file-info" id="fileInfo">Untitled.hex</div>
+        </div>
+        
+        <!-- Main Area -->
+        <div class="main">
+            <!-- Left Panel: Editor -->
+            <div class="panel panel-editor">
+                <div class="panel-header">
+                    <span>Editor</span>
+                    <div class="panel-actions">
+                        <button id="btnClear" title="Clear All">Clear</button>
+                        <button id="btnUndo" title="Undo">Undo</button>
+                    </div>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="editorCanvas"></canvas>
+                </div>
+                <div class="editor-status">
+                    <span id="currentPattern">—</span>
+                    <span id="patternCount">0 patterns</span>
+                </div>
+            </div>
+            
+            <!-- Right Panel: Program & Output -->
+            <div class="panel panel-sidebar">
+                <!-- Program List -->
+                <div class="panel-header">
+                    <span>Program</span>
+                    <div class="panel-actions">
+                        <button id="btnDeleteLast" title="Delete Last">×</button>
+                    </div>
+                </div>
+                <div class="program-list" id="programList">
+                    <div class="empty-state">No patterns yet. Draw on the canvas.</div>
+                </div>
+                
+                <!-- Output -->
+                <div class="panel-header">
+                    <span>Output</span>
+                    <div class="panel-actions">
+                        <button id="btnClearOutput" title="Clear Output">Clear</button>
+                    </div>
+                </div>
+                <div class="output-panel" id="outputPanel">
+                    <div class="output-content" id="outputContent"></div>
+                </div>
+                
+                <!-- Stack -->
+                <div class="stack-info">
+                    <span>Stack:</span>
+                    <span id="stackDisplay">[]</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span id="statusText">Ready</span>
+            <span id="statusInfo"></span>
+        </div>
+    </div>
+
+    <script src="editor.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

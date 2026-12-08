@@ -1,0 +1,124 @@
+# minecraft_monitor.hl — мониторинг Minecraft-серверов.
+#
+# Порт с Python на hexlang. Что делает:
+#   1. читает minecraft_servers.hl.json (список серверов);
+#   2. если файла нет — создаёт шаблон и выходит;
+#   3. проверяет TCP-порт каждого сервера и DNS-имя;
+#   4. пишет строку в csv и печатает её;
+#   5. повторяет каждые INTERVAL секунд.
+#
+# Запуск:
+#   python -m hexlang hl minecraft_monitor.hl
+#
+# Отличия от Python-версии:
+#   - mcstatus не используется: в hexlang проще проверить только TCP,
+#     а расширенный статус игроков остаётся за Python (pyimport).
+
+import csv
+import datetime
+import json
+import socket
+import time
+from pathlib import Path
+
+let CONFIG = Path("minecraft_servers.hl.json");
+let LOG = Path("minecraft_monitor.csv");
+let INTERVAL_SECONDS = 300;
+
+# ---------- конфиг ----------
+if not CONFIG.exists() {
+    # Шаблон пишем простой строкой: json.dumps с отступами в hexlang
+    # требует именованных аргументов, а они пока не везде поддержаны.
+    let text = '[\n  {"label": "my-server", "host": "example.com", "port": 25565}\n]\n';
+    CONFIG.write_text(text, encoding = "utf-8");
+    print(f"Создан {CONFIG}. Заполните host/port и запустите снова.");
+    # exit() в hexlang бросает SystemExit, который считается ошибкой —
+    # поэтому просто завершаем работу через return из верхнего уровня.
+    raise "конфиг создан";
+}
+
+let servers = json.loads(CONFIG.read_text(encoding = "utf-8"));
+print(f"Серверов в списке: {len(servers)}");
+
+# ---------- проверка TCP ----------
+def tcp_check(host, port, timeout = 5) {
+    let start = time.monotonic();
+    try {
+        let sock = socket.create_connection((host, port), timeout);
+        sock.close();
+        let ms = round((time.monotonic() - start) * 1000);
+        return (true, ms);
+    } catch err {
+        return (false, str(err));
+    }
+}
+
+# ---------- один проход ----------
+def scan_once(servers) {
+    let now = datetime.datetime.now().isoformat();
+    let rows = 0;
+    for server in servers {
+        let label = server.get("label", "unnamed");
+        let host = server["host"];
+        let port = int(server.get("port", 25565));
+
+        let ip = "";
+        try {
+            ip = socket.gethostbyname(host);
+        } catch err {
+            ip = f"dns_error: {err}";
+        }
+
+        let result = tcp_check(host, port);
+        let ok = result[0];
+        let ping = result[1];
+        let state = "offline";
+        if ok { state = "online"; }
+
+        let row = [now, label, host, ip, port, state, ping];
+        # Генератор внутри вызова hexlang пока не разбирает, поэтому
+        # сначала собираем список строк, потом склеиваем.
+        let parts = [];
+        for x in row { parts.append(str(x)); }
+        print(" | ".join(parts));
+        rows = rows + 1;
+    }
+    return rows;
+}
+
+# ---------- запись в csv ----------
+def append_csv(servers) {
+    let f = open(LOG, "a", encoding = "utf-8", newline = "");
+    let writer = csv.writer(f);
+    let now = datetime.datetime.now().isoformat();
+    for server in servers {
+        let label = server.get("label", "unnamed");
+        let host = server["host"];
+        let port = int(server.get("port", 25565));
+        let ip = "";
+        try {
+            ip = socket.gethostbyname(host);
+        } catch err {
+            ip = f"dns_error: {err}";
+        }
+        let result = tcp_check(host, port);
+        let state = "offline";
+        if result[0] { state = "online"; }
+        writer.writerow([now, label, host, ip, port, state, result[1]]);
+        f.flush();
+    }
+    f.close();
+}
+
+# ---------- цикл ----------
+# Один проход, потому что бесконечный цикл в тестах неудобен.
+# Чтобы мониторить постоянно, раскомментируй блок ниже.
+let scanned = scan_once(servers);
+append_csv(servers);
+print(f"Готово, проверено серверов: {scanned}");
+print(f"Лог: {LOG}");
+
+# while true {
+#     append_csv(servers);
+#     time.sleep(INTERVAL_SECONDS);
+# }

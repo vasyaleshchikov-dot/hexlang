@@ -1,0 +1,1518 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hexlang Studio</title>
+<style>
+:root{
+  --bg:#0a0e13; --bg2:#0d1218; --panel:#111820; --panel2:#0e141b;
+  --line:#223040; --line2:#1a2531; --text:#d7e2ee; --muted:#7d8fa3;
+  --accent:#58a6ff; --ok:#3fb950; --danger:#f85149; --seed:#d29922;
+  --dot:#d2c8c8; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font:13.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit}
+button{background:#17222e;color:var(--text);border:1px solid var(--line);border-radius:7px;
+  padding:6px 11px;cursor:pointer;transition:border-color .12s,background .12s}
+button:hover{border-color:#35506b;background:#1b2836}
+button:active{transform:translateY(1px)}
+button.primary{background:linear-gradient(180deg,#2f6fb5,#245a96);border-color:#3b7cc4}
+button.primary:hover{background:linear-gradient(180deg,#367dc9,#2764a6)}
+button.icon{padding:6px 9px;min-width:32px}
+button:disabled{opacity:.45;cursor:default}
+
+.app{display:flex;flex-direction:column;height:100%}
+
+/* ---- переключатель режимов и редактор кода ---- */
+.modebar{display:flex;align-items:center;gap:8px;padding:7px 14px;background:#0c1116;
+  border-bottom:1px solid var(--line);flex-shrink:0}
+.mode{background:#101820;border:1px solid var(--line);border-radius:7px;padding:5px 12px;
+  cursor:pointer;color:var(--muted);font:inherit}
+.mode.active{background:linear-gradient(180deg,#22364b,#1a2a3b);border-color:#3b7cc4;color:var(--text)}
+.modebar-hint{color:var(--muted);font-size:12px}
+.modebar .spacer{flex:1}
+.code-pane{flex:1;display:flex;min-height:0;overflow:hidden}
+.code-left,.code-right{display:flex;flex-direction:column;min-width:0;min-height:0}
+.code-left{flex:1.15;border-right:1px solid var(--line)}
+.code-right{flex:1;background:var(--panel2)}
+#codeEditor{flex:1;width:100%;resize:none;border:0;outline:0;padding:14px 16px;
+  background:#0b1015;color:var(--text);font:13px/1.6 var(--mono);
+  tab-size:2;white-space:pre;overflow:auto}
+.code-status{padding:6px 14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.code-status.ok{color:var(--ok)} .code-status.err{color:var(--danger)}
+.code-output,.code-patterns{flex:1;margin:0;padding:12px 16px;overflow:auto;
+  font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
+.code-output{color:var(--text);border-bottom:1px solid var(--line)}
+.code-patterns{color:var(--muted);max-height:35%}
+.code-patterns .err,.code-output .err{color:var(--danger)}
+
+.topbar{display:flex;align-items:center;gap:10px;padding:9px 14px;background:#0c1116;
+  border-bottom:1px solid var(--line);flex-shrink:0}
+.brand{display:flex;align-items:center;gap:9px;margin-right:6px}
+.logo{width:24px;height:27px;background-color:#14202c;border:1px solid #24405c;
+  background-image:linear-gradient(30deg,transparent 49%,var(--accent) 50% 55%,transparent 56%),
+                   linear-gradient(-30deg,transparent 49%,var(--accent) 50% 55%,transparent 56%);
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.brand b{font-size:15px;letter-spacing:.3px}
+.brand span{color:var(--muted);font-size:11px;display:block;line-height:1.1}
+.spacer{flex:1}
+.filename{font-family:var(--mono);font-size:12px;color:var(--muted);max-width:280px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dirty{color:var(--seed)}
+
+.main{display:flex;flex:1;min-height:0}
+.stage{position:relative;flex:1;min-width:0;background:
+  radial-gradient(700px 460px at 50% 12%,#172331 0%,#0b1016 72%);overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+
+.hud{position:absolute;left:14px;bottom:12px;display:flex;gap:8px;align-items:center;
+  background:#0b1016cc;border:1px solid var(--line2);border-radius:9px;padding:6px 10px;
+  font-family:var(--mono);font-size:11.5px;color:var(--muted);backdrop-filter:blur(6px)}
+.hud b{color:var(--text);font-weight:600}
+.hud .sep{width:1px;height:14px;background:var(--line2)}
+
+.help{position:absolute;right:14px;top:14px;width:250px;background:#0b1016e6;
+  border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:11.5px;
+  color:var(--muted);line-height:1.6;backdrop-filter:blur(6px)}
+.help b{color:var(--text);display:block;margin-bottom:4px}
+.help kbd{background:#17222e;border:1px solid var(--line);border-radius:4px;
+  padding:1px 5px;font-family:var(--mono);font-size:10.5px;color:var(--text)}
+.help .close{position:absolute;right:6px;top:5px;background:none;border:none;color:var(--muted);
+  cursor:pointer;padding:2px 5px;font-size:14px;line-height:1}
+.help .close:hover{color:var(--text)}
+
+.side{width:322px;flex-shrink:0;background:var(--panel);border-left:1px solid var(--line);
+  display:flex;flex-direction:column;min-height:0}
+.box{border-bottom:1px solid var(--line2);display:flex;flex-direction:column;min-height:0}
+.box.grow{flex:1}
+.box-head{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0e141b;font-size:10.5px;letter-spacing:.7px;
+  text-transform:uppercase;color:var(--muted);flex-shrink:0}
+.box-head .tools{display:flex;gap:4px}
+.box-head button{padding:2px 7px;font-size:11px;border-radius:5px}
+.box-body{padding:10px 12px;overflow-y:auto;min-height:0}
+.box-body.tight{padding:6px 8px}
+
+.current-sig{font-family:var(--mono);font-size:13px;color:var(--accent);word-break:break-all}
+.current-desc{font-size:11.5px;color:var(--muted);margin-top:3px;min-height:16px}
+.current-desc.num{color:var(--ok)}
+.current-desc.bad{color:var(--danger)}
+
+.plist{list-style:none;margin:0;padding:0}
+.pitem{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;
+  cursor:pointer;border-left:2px solid transparent}
+.pitem:hover{background:#182230}
+.pitem.sel{background:#1b2836;border-left-color:var(--accent)}
+.pidx{width:19px;height:19px;flex-shrink:0;display:grid;place-items:center;background:#22303f;
+  border-radius:50%;font-size:10px;color:#9fb3c8;font-family:var(--mono)}
+.pmain{min-width:0;flex:1}
+.psig{font-family:var(--mono);font-size:11.5px;color:#9cc7ff;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.pact{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pact.num{color:var(--ok)}
+.pact.bad{color:#b4676a}
+.pdel{background:none;border:none;color:#5a6b7c;cursor:pointer;font-size:14px;padding:0 3px;line-height:1}
+.pdel:hover{color:var(--danger)}
+.empty{color:#5a6b7c;font-size:12px;font-style:italic;padding:10px 6px}
+
+.lib{display:flex;flex-direction:column;gap:7px}
+.row{display:flex;gap:6px}
+.row input,.row select{flex:1;min-width:0;background:#0d141b;color:var(--text);
+  border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.out{font-family:var(--mono);font-size:11.5px;white-space:pre-wrap;word-break:break-word;
+  color:#b9c7d6;line-height:1.5}
+.out .err{color:var(--danger)}
+.out .ok{color:var(--ok)}
+.out .note{color:var(--muted)}
+
+.statusbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:5px 12px;background:#0c1116;border-top:1px solid var(--line);font-size:11.5px;
+  color:var(--muted);flex-shrink:0}
+.statusbar .left{display:flex;gap:14px;align-items:center}
+.statusbar .ok{color:var(--ok)} .statusbar .err{color:var(--danger)}
+.statusbar .busy{color:var(--seed)}
+
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0b1016}
+::-webkit-scrollbar-thumb{background:#26333f;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#33455a}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div><b>Hexlang</b><span>studio</span></div>
+    </div>
+    <button id="btnOpen" class="icon" title="Открыть .hex (Ctrl+O)">Открыть</button>
+    <button id="btnSave" class="icon" title="Сохранить (Ctrl+S)">Сохранить</button>
+    <span class="filename" id="fileName">без имени.hex</span>
+    <div class="spacer"></div>
+    <button id="btnZoomOut" class="icon" title="Отдалить (−)">−</button>
+    <button id="btnZoomIn" class="icon" title="Приблизить (+)">+</button>
+    <button id="btnZoomReset" class="icon" title="Масштаб 100% (0)">1:1</button>
+    <button id="btnClear" class="icon" title="Очистить всё">Очистить</button>
+    <button id="btnRun" class="primary" title="Запустить (F5)">Запустить</button>
+  </div>
+
+  <div class="main">
+    <div class="modebar">
+      <button id="modeDraw" class="mode active" type="button">Узоры</button>
+      <button id="modeCode" class="mode" type="button">Код .hl</button>
+      <span class="modebar-hint" id="modeHint">рисование узоров мышью</span>
+      <div class="spacer"></div>
+      <button id="btnRunCode" class="primary" type="button" title="Запустить код (Ctrl+Enter)">Запустить код</button>
+      <button id="btnExample" class="icon" type="button" title="Вставить пример">Пример</button>
+    </div>
+
+    <div class="code-pane" id="codePane" hidden>
+      <div class="code-left">
+        <textarea id="codeEditor" spellcheck="false" autocomplete="off" autocapitalize="off"
+          placeholder="let x = 10;&#10;print(x * 2);&#10;&#10;def add(a, b) { return a + b; }&#10;print(add(2, 3));"></textarea>
+        <div class="code-status" id="codeStatus">готов</div>
+      </div>
+      <div class="code-right">
+        <div class="box-head">Вывод</div>
+        <pre class="code-output" id="codeOutput"></pre>
+        <div class="box-head">Скомпилировано в узоры</div>
+        <pre class="code-patterns" id="codePatterns"></pre>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="grid"></canvas>
+
+      <div class="hud">
+        <span><b id="hudPatterns">0</b> узоров</span>
+        <span class="sep"></span>
+        <span><b id="hudScale">100%</b></span>
+        <span class="sep"></span>
+        <span id="hudCursor">—</span>
+      </div>
+
+      <div class="help" id="help">
+        <button class="close" id="helpClose" title="Скрыть">×</button>
+        <b>Как рисовать</b>
+        <kbd>ЛКМ</kbd> зажми и веди — линия узора<br>
+        <kbd>ПКМ</kbd> тащи — двигать сетку<br>
+        <kbd>Колесо</kbd> — масштаб у курсора<br>
+        <kbd>Enter</kbd> — добавить узор<br>
+        <kbd>Backspace</kbd> — убрать линию<br>
+        <kbd>Delete</kbd> — удалить узор<br>
+        <kbd>Ctrl+O</kbd> / <kbd>Ctrl+S</kbd> — файл
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="box">
+        <div class="box-head">Текущий узор</div>
+        <div class="box-body">
+          <div class="current-sig" id="curSig">—</div>
+          <div class="current-desc" id="curDesc">нарисуй узор на сетке</div>
+        </div>
+      </div>
+
+      <div class="box grow">
+        <div class="box-head">
+          Программа
+          <div class="tools">
+            <button id="btnUp" title="Выше">↑</button>
+            <button id="btnDown" title="Ниже">↓</button>
+            <button id="btnDel" title="Удалить выбранный">×</button>
+          </div>
+        </div>
+        <div class="box-body tight" id="programBody">
+          <div class="empty">Пусто. Нарисуй первый узор.</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-head">Библиотека</div>
+        <div class="box-body">
+          <div class="lib">
+            <div class="row">
+              <select id="actionSelect"><option value="">— действие —</option></select>
+            </div>
+            <div class="row">
+              <input id="numberInput" type="text" placeholder="число, напр. 42 или 4.5">
+              <button id="btnNumber" title="Добавить число">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-head">
+          Вывод
+          <div class="tools"><button id="btnOutClear">очистить</button></div>
+        </div>
+        <div class="box-body" style="max-height:150px">
+          <div class="out" id="output"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <div class="left">
+      <span id="statusText">Готов</span>
+      <span id="statusInfo"></span>
+    </div>
+    <div><span id="statusRight"></span></div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".hex,.hl,.txt" style="display:none">
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ */
+/* Built-in action table (generated from the Python runtime)          */
+/* ------------------------------------------------------------------ */
+const ACTIONS = [{"name":"Absence Distillation","sig":"north_east:qwq","arity":2,"doc":"a not in b"},{"name":"Additive Distillation","sig":"north_east:waaw","arity":2,"doc":"a + b"},{"name":"Bind F-String","sig":"north_east:ewwq","arity":1,"doc":"склеить f-строку из N частей"},{"name":"BitAnd","sig":"north_east:ewqw","arity":2,"doc":"a & b"},{"name":"BitOr","sig":"north_east:wqwe","arity":2,"doc":"a | b"},{"name":"BitXor","sig":"north_east:qewq","arity":2,"doc":"a ^ b"},{"name":"Bookkeeper's Gambit","sig":"east:aaeaaa","arity":1,"doc":"drop"},{"name":"BuildDict","sig":"north_east:qeq","arity":1,"doc":"build a dict from n key/value pairs"},{"name":"BuildList","sig":"north_east:eq","arity":1,"doc":"build a list from the top n values"},{"name":"BuildSet","sig":"north_east:qee","arity":1,"doc":"build a set from the top n values"},{"name":"Call","sig":"north_east:ewq","arity":1,"doc":"call callee with n arguments"},{"name":"CallKeywords","sig":"north_east:ewqe","arity":1,"doc":"call callee with positional and keyword arguments"},{"name":"CallSplat","sig":"north_east:ewqq","arity":1,"doc":"call with a **kwargs mapping"},{"name":"Character Glyph","sig":"north_east:www","arity":1,"doc":"chr(a) — число в символ"},{"name":"Concat Strings","sig":"north_east:wee","arity":2,"doc":"a + b как строки"},{"name":"Conjunction Distillation","sig":"north_east:wdw","arity":2,"doc":"a and b"},{"name":"Containment Distillation","sig":"north_east:wqw","arity":2,"doc":"a in b"},{"name":"Decorated Distillation","sig":"north_east:ewqwq","arity":2,"doc":"decorator(function)"},{"name":"Disjunction Distillation","sig":"south_east:waw","arity":2,"doc":"a or b"},{"name":"Division Distillation","sig":"north_east:wdedw","arity":2,"doc":"a / b"},{"name":"Empty Dictionary","sig":"north_east:wew","arity":0,"doc":"push {}"},{"name":"Equality Distillation","sig":"east:ad","arity":2,"doc":"a == b"},{"name":"Excisor's Distillation","sig":"south_west:edqdewaqa","arity":2,"doc":"remove list[index]"},{"name":"False Reflection","sig":"north_east:dq","arity":0,"doc":"push False"},{"name":"Floor Divide","sig":"north_east:eeq","arity":2,"doc":"a // b"},{"name":"Gemini Decomposition","sig":"east:aadaa","arity":1,"doc":"dup"},{"name":"GetAttribute","sig":"north_east:weq","arity":2,"doc":"obj.name"},{"name":"GetItem","sig":"north_east:wq","arity":2,"doc":"obj[key]"},{"name":"Halt","sig":"north_east:qqw","arity":0,"doc":"stop the program"},{"name":"Import","sig":"north_east:qqe","arity":1,"doc":"import a Python module"},{"name":"Inequality Distillation","sig":"east:da","arity":2,"doc":"a != b"},{"name":"Inherit Methods","sig":"north_east:wwe","arity":2,"doc":"class_dict <- base methods"},{"name":"Integration Distillation","sig":"south_west:edqde","arity":2,"doc":"list + item"},{"name":"Invoke Great","sig":"north_east:qqeq","arity":2,"doc":"run great pattern constants[index] with n arguments"},{"name":"Jester's Gambit","sig":"east:aawdd","arity":2,"doc":"swap"},{"name":"Jump","sig":"north_east:ww","arity":1,"doc":"jump to instruction index"},{"name":"JumpIfNotZero","sig":"north_east:eww","arity":2,"doc":"jump if condition is true"},{"name":"JumpIfZero","sig":"north_east:ewe","arity":2,"doc":"jump if condition is false"},{"name":"Load","sig":"north_east:we","arity":1,"doc":"push variable[index]"},{"name":"Locator's Distillation","sig":"east:dedqde","arity":2,"doc":"list.index(item)"},{"name":"MakeFunction","sig":"north_east:qwe","arity":1,"doc":"push functions[index]"},{"name":"MatMul","sig":"north_east:qqww","arity":2,"doc":"a @ b"},{"name":"Maximus Distillation","sig":"south_east:e","arity":2,"doc":"a > b"},{"name":"Maximus Distillation II","sig":"south_east:ee","arity":2,"doc":"a >= b"},{"name":"MergeDict","sig":"north_east:qwwq","arity":2,"doc":"{**a, **b}"},{"name":"Minimus Distillation","sig":"south_west:q","arity":2,"doc":"a < b"},{"name":"Minimus Distillation II","sig":"south_west:qq","arity":2,"doc":"a <= b"},{"name":"Modulus Distillation","sig":"north_east:addwaad","arity":2,"doc":"a mod b"},{"name":"Multiplicative Distillation","sig":"south_east:waqaw","arity":2,"doc":"a * b"},{"name":"Negation Purification","sig":"north_west:dw","arity":1,"doc":"not a"},{"name":"Null Reflection","sig":"north_east:qd","arity":0,"doc":"push Null"},{"name":"Power Distillation","sig":"north_west:wedew","arity":2,"doc":"a ** b"},{"name":"PushConstant","sig":"north_east:qe","arity":1,"doc":"push constants[index]"},{"name":"Query Number","sig":"north_east:qqq","arity":0,"doc":"спросить число у пользователя"},{"name":"Raise","sig":"north_east:ewewq","arity":1,"doc":"raise an error"},{"name":"Return","sig":"north_east:qew","arity":1,"doc":"return from a function"},{"name":"Reveal","sig":"north_east:de","arity":1,"doc":"print and pop"},{"name":"Reveal If Nonzero","sig":"north_east:eew","arity":1,"doc":"напечатать, если не ноль"},{"name":"Rotation Gambit","sig":"east:aaeaa","arity":3,"doc":"rot"},{"name":"Rotation Gambit II","sig":"east:aaedd","arity":2,"doc":"over"},{"name":"Selection Distillation","sig":"north_west:deeed","arity":2,"doc":"list[index]"},{"name":"SetAttribute","sig":"north_east:qewe","arity":3,"doc":"obj.name = value"},{"name":"SetItem","sig":"north_east:qw","arity":3,"doc":"obj[key] = value"},{"name":"ShiftLeft","sig":"north_east:wwq","arity":2,"doc":"a << b"},{"name":"ShiftRight","sig":"north_east:qqwq","arity":2,"doc":"a >> b"},{"name":"Slice","sig":"north_east:qweq","arity":4,"doc":"obj[start:stop:step]"},{"name":"Speaker's Distillation","sig":"south_east:ddewedd","arity":2,"doc":"append item to list"},{"name":"Store","sig":"north_east:ew","arity":2,"doc":"variable[index] = value"},{"name":"Subtractive Distillation","sig":"north_west:wddw","arity":2,"doc":"a - b"},{"name":"True Reflection","sig":"north_east:wd","arity":0,"doc":"push True"},{"name":"Truth To Number","sig":"north_east:eqw","arity":1,"doc":"True->1, False->0"},{"name":"TryBegin","sig":"north_east:qww","arity":1,"doc":"push an error handler"},{"name":"TryEnd","sig":"north_east:wqq","arity":0,"doc":"pop an error handler"},{"name":"Yield Append","sig":"north_east:wqe","arity":2,"doc":"yields.append(value)"}];
+
+const ACTION_BY_SIG = new Map();
+for (const action of ACTIONS) {
+  ACTION_BY_SIG.set(action.sig, action);
+}
+
+/* ------------------------------------------------------------------ */
+/* Hex geometry                                                        */
+/* ------------------------------------------------------------------ */
+const SQRT3 = Math.sqrt(3);
+const BASE_HEX = 26;              // dot spacing at 100% zoom, px
+const GUIDE_RADIUS = 3;           // how far the cursor influence reaches
+const DIRECTIONS = ["north_east", "east", "south_east", "south_west", "west", "north_west"];
+const DIR_INDEX = Object.fromEntries(DIRECTIONS.map((name, i) => [name, i]));
+const AXIAL = [
+  [1, -1],  // north_east
+  [1, 0],   // east
+  [0, 1],   // south_east
+  [-1, 1],  // south_west
+  [-1, 0],  // west
+  [0, -1],  // north_west
+];
+const DIR_BY_ANGLE = ["east", "south_east", "south_west", "west", "north_west", "north_east"];
+
+const NUMBER_POSITIVE_BASE = "aqaa";
+const NUMBER_NEGATIVE_BASE = "dedd";
+const NUMBER_OPS = {
+  w: (v) => v + 1,
+  q: (v) => v + 5,
+  e: (v) => v + 10,
+  a: (v) => v * 2,
+  d: (v) => v / 2,
+};
+
+function rotateAxial(dir, angle) {
+  const [q, r] = dir;
+  switch (angle) {
+    case "w": return [q, r];
+    case "q": return [q + r, -q];
+    case "e": return [-r, q + r];
+    case "a": { const a = rotateAxial([q, r], "q"); return rotateAxial(a, "q"); }
+    case "d": { const a = rotateAxial([q, r], "e"); return rotateAxial(a, "e"); }
+    case "s": return [-q, -r];
+    default: return [q, r];
+  }
+}
+
+function buildVertices(start, angles) {
+  let dir = AXIAL[DIR_INDEX[start]];
+  if (!dir) return null;
+  let cell = { q: 0, r: 0 };
+  const vertices = [cell];
+  for (const angle of angles) {
+    cell = { q: cell.q + dir[0], r: cell.r + dir[1] };
+    vertices.push(cell);
+    dir = rotateAxial(dir, angle);
+  }
+  vertices.push({ q: cell.q + dir[0], r: cell.r + dir[1] });
+  return vertices;
+}
+
+function numberValue(angles) {
+  let negative, rest;
+  if (angles.startsWith(NUMBER_POSITIVE_BASE)) {
+    negative = false;
+    rest = angles.slice(NUMBER_POSITIVE_BASE.length);
+  } else if (angles.startsWith(NUMBER_NEGATIVE_BASE)) {
+    negative = true;
+    rest = angles.slice(NUMBER_NEGATIVE_BASE.length);
+  } else {
+    return null;
+  }
+  let value = 0;
+  for (const ch of rest) {
+    const op = NUMBER_OPS[ch];
+    if (!op) return null;
+    value = op(value);
+  }
+  return negative ? -value : value;
+}
+
+function numberLiteral(value) {
+  // Only values whose fraction is a multiple of 1/2**n are representable.
+  const negative = value < 0;
+  let x = Math.abs(value);
+  let halvings = 0;
+  while (Math.abs(x - Math.round(x)) > 1e-12) {
+    x *= 2;
+    halvings += 1;
+    if (halvings > 64) throw new Error("число не представимо");
+  }
+  const n = Math.round(x);
+  const tens = Math.floor(n / 10);
+  const fives = Math.floor((n % 10) / 5);
+  const ones = n % 5;
+  const angles = NUMBER_POSITIVE_BASE
+    + "e".repeat(tens) + "q".repeat(fives) + "w".repeat(ones) + "d".repeat(halvings);
+  return {
+    start: negative ? "north_east" : "south_east",
+    angles: negative ? NUMBER_NEGATIVE_BASE + angles.slice(NUMBER_POSITIVE_BASE.length) : angles,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Camera                                                              */
+/* ------------------------------------------------------------------ */
+const camera = { scale: 1, panX: 0, panY: 0 };
+
+function hexSize() { return BASE_HEX * camera.scale; }
+
+function worldToScreen(wx, wy) {
+  return { x: wx * camera.scale + camera.panX, y: wy * camera.scale + camera.panY };
+}
+
+function screenToWorld(sx, sy) {
+  return { x: (sx - camera.panX) / camera.scale, y: (sy - camera.panY) / camera.scale };
+}
+
+function axialToWorld(q, r) {
+  return { x: SQRT3 * BASE_HEX * (q + r / 2), y: 1.5 * BASE_HEX * r };
+}
+
+function axialToScreen(q, r) {
+  const w = axialToWorld(q, r);
+  return worldToScreen(w.x, w.y);
+}
+
+function roundAxial(q, r) {
+  let x = q, z = r, y = -x - z;
+  let rx = Math.round(x), ry = Math.round(y), rz = Math.round(z);
+  const dx = Math.abs(rx - x), dy = Math.abs(ry - y), dz = Math.abs(rz - z);
+  if (dx > dy && dx > dz) rx = -ry - rz;
+  else if (dy > dz) ry = -rx - rz;
+  else rz = -rx - ry;
+  return { q: rx, r: rz };
+}
+
+function screenToAxial(sx, sy) {
+  const w = screenToWorld(sx, sy);
+  const size = BASE_HEX;
+  const q = (SQRT3 / 3 * w.x - w.y / 3) / size;
+  const r = (2 / 3 * w.y) / size;
+  return roundAxial(q, r);
+}
+
+function nearestDot(sx, sy) {
+  return screenToAxial(sx, sy);
+}
+
+function hexDistance(a, b) {
+  const dq = a.q - b.q, dr = a.r - b.r;
+  return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
+}
+
+/* ------------------------------------------------------------------ */
+/* State                                                               */
+/* ------------------------------------------------------------------ */
+const state = {
+  patterns: [],        // {start, angles, vertices:[{q,r}]}
+  selected: -1,
+  stroke: { vertices: [], directions: [], current: null, active: false },
+  pointer: null,       // screen coords
+  hover: null,         // axial cell
+  panning: null,       // {startX, startY, panX, panY}
+  dirty: false,
+  fileHandle: null,
+  fileName: "без имени.hex",
+  lastSig: "",
+};
+
+const canvas = document.getElementById("grid");
+const ctx = canvas.getContext("2d");
+const stage = document.getElementById("stage");
+
+let viewW = 0, viewH = 0, dpr = 1;
+
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  const rect = stage.getBoundingClientRect();
+  viewW = Math.max(1, Math.round(rect.width));
+  viewH = Math.max(1, Math.round(rect.height));
+  canvas.width = Math.round(viewW * dpr);
+  canvas.height = Math.round(viewH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (camera.panX === 0 && camera.panY === 0) {
+    camera.panX = viewW / 2;
+    camera.panY = viewH / 2;
+  }
+  draw();
+}
+
+/* ------------------------------------------------------------------ */
+/* Rendering                                                           */
+/* ------------------------------------------------------------------ */
+function draw() {
+  ctx.clearRect(0, 0, viewW, viewH);
+  drawGridDots();
+  drawHoverRing();
+  drawPatterns();
+  drawStroke();
+}
+
+function drawGridDots() {
+  const size = hexSize();
+  if (size < 3) return;
+
+  // Visible axial range from the four screen corners.
+  const corners = [
+    screenToAxial(0, 0),
+    screenToAxial(viewW, 0),
+    screenToAxial(0, viewH),
+    screenToAxial(viewW, viewH),
+  ];
+  let minQ = Infinity, maxQ = -Infinity, minR = Infinity, maxR = -Infinity;
+  for (const c of corners) {
+    minQ = Math.min(minQ, c.q); maxQ = Math.max(maxQ, c.q);
+    minR = Math.min(minR, c.r); maxR = Math.max(maxR, c.r);
+  }
+  const pad = 2;
+  minQ -= pad; maxQ += pad; minR -= pad; maxR += pad;
+
+  const pointer = state.pointer;
+  const influence = (GUIDE_RADIUS + 1.2) * size;
+  const zoomBoost = Math.min(1.5, Math.max(0.75, camera.scale));
+
+  for (let q = minQ; q <= maxQ; q += 1) {
+    for (let r = minR; r <= maxR; r += 1) {
+      const p = axialToScreen(q, r);
+      if (p.x < -size || p.x > viewW + size || p.y < -size || p.y > viewH + size) continue;
+
+      let t = 0;
+      if (pointer) {
+        const d = Math.hypot(p.x - pointer.x, p.y - pointer.y);
+        t = 1 - d / influence;
+        t = t < 0 ? 0 : (t > 1 ? 1 : t);
+        t = t * t;
+      }
+      // The lattice is always there, but only really lights up near the cursor.
+      const alpha = 0.13 + 0.72 * t;
+      const radius = Math.max(1, (1.05 + 1.85 * t) * zoomBoost);
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(210,200,200," + alpha.toFixed(3) + ")";
+      ctx.fill();
+    }
+  }
+}
+
+function drawHoverRing() {
+  if (!state.pointer || state.stroke.active || state.panning) return;
+  const cell = state.hover;
+  if (!cell) return;
+  const p = axialToScreen(cell.q, cell.r);
+  const size = hexSize();
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, Math.max(3, size * 0.16), 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(120,160,210,0.45)";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+}
+
+function strokePalette(kind) {
+  if (kind === "unknown") return { outer: "#7f7f7f", inner: "#cccccc", glow: "#7f7f7f" };
+  if (kind === "live") return { outer: "#64c8ff", inner: "#fecbe6", glow: "#64c8ff" };
+  if (kind === "number") return { outer: "#3fb950", inner: "#b7f0c0", glow: "#3fb950" };
+  return { outer: "#7385de", inner: "#fecbe6", glow: "#7385de" };
+}
+
+function drawPolyline(points, palette, alpha) {
+  if (points.length < 2) {
+    if (points.length === 1) drawStartDot(points[0].x, points[0].y, alpha);
+    return;
+  }
+  const size = hexSize();
+  const width = Math.max(1.6, size * 0.2);
+
+  // soft glow
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i].x, points[i].y);
+  ctx.strokeStyle = hexA(palette.glow, 0.16 * alpha);
+  ctx.lineWidth = width * 2.6;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.shadowColor = hexA(palette.glow, 0.5 * alpha);
+  ctx.shadowBlur = width * 2.2;
+  ctx.stroke();
+  ctx.restore();
+
+  // outer stroke with a gradient
+  const gradient = ctx.createLinearGradient(points[0].x, points[0].y,
+    points[points.length - 1].x, points[points.length - 1].y);
+  gradient.addColorStop(0, hexA(palette.outer, 0.95 * alpha));
+  gradient.addColorStop(1, hexA(palette.inner, 0.95 * alpha));
+
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i].x, points[i].y);
+  ctx.strokeStyle = gradient;
+  ctx.lineWidth = width;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // inner highlight: innerWidth = outerWidth * 2/5
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i].x, points[i].y);
+  ctx.strokeStyle = hexA(palette.inner, 0.5 * alpha);
+  ctx.lineWidth = width * 0.4;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // vertex dots
+  for (let i = 1; i < points.length; i += 1) {
+    const last = i === points.length - 1;
+    ctx.beginPath();
+    ctx.arc(points[i].x, points[i].y, Math.max(1.2, width * (last ? 0.42 : 0.24)), 0, Math.PI * 2);
+    ctx.fillStyle = last ? hexA(palette.inner, 0.95 * alpha) : "rgba(210,200,200," + (0.5 * alpha) + ")";
+    ctx.fill();
+  }
+  drawStartDot(points[0].x, points[0].y, alpha);
+}
+
+function drawStartDot(x, y, alpha) {
+  const size = hexSize();
+  const r = Math.max(2, size * 0.11);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, r * 1.9, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(91,123,215," + (0.18 * alpha) + ")";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(91,123,215," + alpha + ")";
+  ctx.shadowColor = "rgba(91,123,215," + (0.85 * alpha) + ")";
+  ctx.shadowBlur = r * 2.4;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPatterns() {
+  state.patterns.forEach((pattern, index) => {
+    const points = pattern.vertices.map((cell) => axialToScreen(cell.q, cell.r));
+    const kind = patternKind(pattern);
+    const alpha = index === state.selected ? 1 : 0.74;
+    if (index === state.selected) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i].x, points[i].y);
+      ctx.strokeStyle = "rgba(88,166,255,0.16)";
+      ctx.lineWidth = hexSize() * 0.6;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.restore();
+    }
+    drawPolyline(points, strokePalette(kind), alpha);
+  });
+}
+
+function drawStroke() {
+  const { vertices } = state.stroke;
+  if (vertices.length < 1) return;
+  const points = vertices.map((cell) => axialToScreen(cell.q, cell.r));
+  if (points.length === 1) {
+    drawStartDot(points[0].x, points[0].y, 1);
+    return;
+  }
+  drawPolyline(points, strokePalette("live"), 1);
+}
+
+function patternKind(pattern) {
+  if (numberValue(pattern.angles) !== null) return "number";
+  if (ACTION_BY_SIG.has(pattern.start + ":" + pattern.angles)) return "action";
+  return "unknown";
+}
+
+function hexA(hex, alpha) {
+  const value = hex.replace("#", "");
+  const r = parseInt(value.slice(0, 2), 16);
+  const g = parseInt(value.slice(2, 4), 16);
+  const b = parseInt(value.slice(4, 6), 16);
+  return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+}
+
+/* ------------------------------------------------------------------ */
+/* Stroke building                                                     */
+/* ------------------------------------------------------------------ */
+function opposite(direction) {
+  return DIRECTIONS[(DIR_INDEX[direction] + 3) % 6];
+}
+
+function angleBetween(previous, current) {
+  const from = DIR_INDEX[previous];
+  const to = DIR_INDEX[current];
+  if (from === undefined || to === undefined) return null;
+  const delta = (to - from + 6) % 6;
+  return { 0: "w", 1: "e", 2: "d", 3: "s", 4: "a", 5: "q" }[delta] || null;
+}
+
+function directionFromAngle(angle) {
+  const step = Math.PI / 3;
+  const index = ((Math.round(angle / step) % 6) + 6) % 6;
+  return DIR_BY_ANGLE[index];
+}
+
+function addDir(cell, direction) {
+  const [dq, dr] = AXIAL[DIR_INDEX[direction]];
+  return { q: cell.q + dq, r: cell.r + dr };
+}
+
+function linesSeen() {
+  const seen = new Set();
+  const { vertices, directions } = state.stroke;
+  for (let i = 0; i < directions.length; i += 1) {
+    const from = vertices[i];
+    const to = vertices[i + 1];
+    seen.add(from.q + "," + from.r + "," + directions[i]);
+    seen.add(to.q + "," + to.r + "," + opposite(directions[i]));
+  }
+  return seen;
+}
+
+function appendDirection(direction) {
+  const s = state.stroke;
+  if (!s.current) return false;
+  const target = addDir(s.current, direction);
+  const last = s.directions[s.directions.length - 1];
+
+  // Pulling back over the previous segment undoes it, like the mod.
+  if (last && direction === opposite(last)) {
+    s.vertices.pop();
+    s.directions.pop();
+    s.current = target;
+    if (!s.directions.length) s.vertices = [s.current];
+    return true;
+  }
+
+  const seen = linesSeen();
+  if (seen.has(s.current.q + "," + s.current.r + "," + direction)) return false;
+  if (seen.has(target.q + "," + target.r + "," + opposite(direction))) return false;
+  if (s.vertices.some((cell) => cell.q === target.q && cell.r === target.r)) return false;
+
+  if (s.directions.length) {
+    const angle = angleBetween(last, direction);
+    if (angle === null) return false;
+  }
+
+  s.vertices.push(target);
+  s.directions.push(direction);
+  s.current = target;
+  return true;
+}
+
+function extendTowards(pointer) {
+  const s = state.stroke;
+  if (!s.current) return false;
+  const anchor = axialToScreen(s.current.q, s.current.r);
+  const dx = pointer.x - anchor.x;
+  const dy = pointer.y - anchor.y;
+  const distance = Math.hypot(dx, dy);
+  const snap = hexSize() * Math.sqrt(2 * 0.5);
+  if (distance < snap) return false;
+  return appendDirection(directionFromAngle(Math.atan2(dy, dx)));
+}
+
+function resetStroke() {
+  state.stroke = { vertices: [], directions: [], current: null, active: false };
+  state.lastSig = "";
+  refreshCurrent();
+  draw();
+}
+
+function currentPattern() {
+  const s = state.stroke;
+  if (!s.directions.length) return null;
+  const start = s.directions[0];
+  const angles = [];
+  for (let i = 1; i < s.directions.length; i += 1) {
+    const angle = angleBetween(s.directions[i - 1], s.directions[i]);
+    if (angle === null) return null;
+    angles.push(angle);
+  }
+  return { start, angles: angles.join(""), vertices: s.vertices.slice() };
+}
+
+/* ------------------------------------------------------------------ */
+/* Pointer handling                                                    */
+/* ------------------------------------------------------------------ */
+function pointerPos(event) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+}
+
+canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+
+canvas.addEventListener("pointerdown", (event) => {
+  const pos = pointerPos(event);
+
+  // Right button (or middle) drags the grid.
+  if (event.button === 2 || event.button === 1) {
+    event.preventDefault();
+    state.panning = {
+      startX: pos.x, startY: pos.y,
+      panX: camera.panX, panY: camera.panY,
+    };
+    canvas.setPointerCapture(event.pointerId);
+    canvas.style.cursor = "grabbing";
+    return;
+  }
+
+  if (event.button !== 0) return;
+
+  // A finished stroke stays on screen until the next press.
+  if (state.stroke.directions.length) resetStroke();
+
+  const cell = nearestDot(pos.x, pos.y);
+  state.stroke = {
+    vertices: [{ q: cell.q, r: cell.r }],
+    directions: [],
+    current: { q: cell.q, r: cell.r },
+    active: true,
+  };
+  state.pointer = pos;
+  state.hover = cell;
+  canvas.setPointerCapture(event.pointerId);
+  refreshCurrent();
+  draw();
+});
+
+canvas.addEventListener("pointermove", (event) => {
+  const pos = pointerPos(event);
+  state.pointer = pos;
+
+  if (state.panning) {
+    camera.panX = state.panning.panX + (pos.x - state.panning.startX);
+    camera.panY = state.panning.panY + (pos.y - state.panning.startY);
+    draw();
+    return;
+  }
+
+  state.hover = nearestDot(pos.x, pos.y);
+
+  if (state.stroke.active) {
+    extendTowards(pos);
+    refreshCurrent();
+  }
+  draw();
+});
+
+function endPointer() {
+  if (state.panning) {
+    state.panning = null;
+    canvas.style.cursor = "crosshair";
+    return;
+  }
+  if (!state.stroke.active) return;
+  state.stroke.active = false;
+
+  if (!state.stroke.directions.length) {
+    resetStroke();
+    return;
+  }
+  const pattern = currentPattern();
+  refreshCurrent();
+  draw();
+  if (pattern && patternKind(pattern) !== "unknown") {
+    addPattern(pattern);
+  }
+}
+
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+canvas.addEventListener("pointerleave", () => {
+  state.pointer = null;
+  state.hover = null;
+  draw();
+});
+
+/* wheel zoom, anchored at the cursor */
+canvas.addEventListener("wheel", (event) => {
+  event.preventDefault();
+  const pos = pointerPos(event);
+  const factor = Math.exp(-event.deltaY * 0.0016);
+  const next = Math.min(6, Math.max(0.2, camera.scale * factor));
+  if (next === camera.scale) return;
+
+  const before = screenToWorld(pos.x, pos.y);
+  camera.scale = next;
+  const after = screenToWorld(pos.x, pos.y);
+  camera.panX += (after.x - before.x) * camera.scale;
+  camera.panY += (after.y - before.y) * camera.scale;
+
+  draw();
+  updateHud();
+}, { passive: false });
+
+/* ------------------------------------------------------------------ */
+/* Program                                                             */
+/* ------------------------------------------------------------------ */
+function addPattern(pattern) {
+  const built = buildVertices(pattern.start, pattern.angles);
+  const vertices = built || pattern.vertices;
+
+  // Place it at the drawn location, or in a free spot if it came from the library.
+  let placed;
+  if (pattern.vertices && pattern.vertices.length) {
+    placed = vertices;
+  } else {
+    placed = placeFree(vertices);
+  }
+
+  state.patterns.push({
+    start: pattern.start,
+    angles: pattern.angles,
+    vertices: placed,
+  });
+  state.selected = state.patterns.length - 1;
+  state.dirty = true;
+  renderProgram();
+  resetStroke();
+  updateHud();
+  markDirty();
+}
+
+function placeFree(vertices) {
+  const occupied = new Set();
+  for (const pattern of state.patterns) {
+    for (const cell of pattern.vertices) occupied.add(cell.q + "," + cell.r);
+  }
+  const center = screenToAxial(viewW / 2, viewH / 2);
+  const fits = (dq, dr) => vertices.every((cell) =>
+    !occupied.has((cell.q + dq) + "," + (cell.r + dr)));
+
+  for (let radius = 0; radius <= 24; radius += 1) {
+    for (let dq = -radius; dq <= radius; dq += 1) {
+      for (let dr = -radius; dr <= radius; dr += 1) {
+        if (Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr)) !== radius) continue;
+        const oq = center.q + dq, or = center.r + dr;
+        if (fits(oq, or)) return vertices.map((c) => ({ q: c.q + oq, r: c.r + or }));
+      }
+    }
+  }
+  return vertices;
+}
+
+function describe(pattern) {
+  const value = numberValue(pattern.angles);
+  if (value !== null) return { kind: "num", text: "число " + trimNumber(value) };
+  const action = ACTION_BY_SIG.get(pattern.start + ":" + pattern.angles);
+  if (action) return { kind: "action", text: action.name + " · " + action.doc };
+  return { kind: "bad", text: "неизвестный узор" };
+}
+
+function trimNumber(value) {
+  return Number.isInteger(value) ? String(value) : String(Math.round(value * 1e6) / 1e6);
+}
+
+function renderProgram() {
+  const body = document.getElementById("programBody");
+  if (!state.patterns.length) {
+    body.innerHTML = '<div class="empty">Пусто. Нарисуй первый узор.</div>';
+    return;
+  }
+  const html = ['<ul class="plist">'];
+  state.patterns.forEach((pattern, index) => {
+    const info = describe(pattern);
+    html.push(
+      '<li class="pitem' + (index === state.selected ? " sel" : "") + '" data-i="' + index + '">' +
+        '<span class="pidx">' + (index + 1) + '</span>' +
+        '<span class="pmain">' +
+          '<div class="psig">' + escapeHtml(pattern.start + " " + pattern.angles) + '</div>' +
+          '<div class="pact ' + info.kind + '">' + escapeHtml(info.text) + '</div>' +
+        '</span>' +
+        '<button class="pdel" data-del="' + index + '" title="Удалить">×</button>' +
+      '</li>'
+    );
+  });
+  html.push("</ul>");
+  body.innerHTML = html.join("");
+
+  body.querySelectorAll(".pitem").forEach((item) => {
+    item.addEventListener("click", (event) => {
+      if (event.target.dataset.del !== undefined) {
+        removePattern(Number(event.target.dataset.del));
+        return;
+      }
+      state.selected = Number(item.dataset.i);
+      renderProgram();
+      draw();
+    });
+  });
+}
+
+function removePattern(index) {
+  if (index < 0 || index >= state.patterns.length) return;
+  state.patterns.splice(index, 1);
+  if (state.selected >= state.patterns.length) state.selected = state.patterns.length - 1;
+  state.dirty = true;
+  renderProgram();
+  updateHud();
+  markDirty();
+  draw();
+}
+
+function movePattern(delta) {
+  const index = state.selected;
+  const target = index + delta;
+  if (index < 0 || target < 0 || target >= state.patterns.length) return;
+  const [item] = state.patterns.splice(index, 1);
+  state.patterns.splice(target, 0, item);
+  state.selected = target;
+  state.dirty = true;
+  renderProgram();
+  markDirty();
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* ------------------------------------------------------------------ */
+/* Current stroke readout                                              */
+/* ------------------------------------------------------------------ */
+let lastSig = "";
+function refreshCurrent() {
+  const pattern = currentPattern();
+  const sigEl = document.getElementById("curSig");
+  const descEl = document.getElementById("curDesc");
+
+  if (!pattern) {
+    if (state.stroke.vertices.length) {
+      sigEl.textContent = "—";
+      sigEl.style.color = "";
+      descEl.textContent = "нужно ещё одно движение";
+      descEl.className = "current-desc";
+    } else {
+      sigEl.textContent = "—";
+      descEl.textContent = "нарисуй узор на сетке";
+      descEl.className = "current-desc";
+    }
+    lastSig = "";
+    return;
+  }
+
+  const signature = pattern.start + " " + pattern.angles;
+  sigEl.textContent = signature;
+  if (signature === lastSig) return;
+  lastSig = signature;
+
+  const info = describe(pattern);
+  descEl.textContent = info.text;
+  descEl.className = "current-desc " + (info.kind === "num" ? "num" : info.kind === "bad" ? "bad" : "");
+  if (info.kind === "num") sigEl.style.color = "#3fb950";
+  else if (info.kind === "bad") sigEl.style.color = "#f85149";
+  else sigEl.style.color = "";
+}
+
+function updateHud() {
+  document.getElementById("hudPatterns").textContent = String(state.patterns.length);
+  document.getElementById("hudScale").textContent = Math.round(camera.scale * 100) + "%";
+  const cell = state.hover;
+  document.getElementById("hudCursor").textContent = cell ? cell.q + ", " + cell.r : "—";
+}
+
+/* ------------------------------------------------------------------ */
+/* File I/O                                                            */
+/* ------------------------------------------------------------------ */
+function programText() {
+  return state.patterns.map((p) => p.start + " " + p.angles).join("\n") + "\n";
+}
+
+function parseProgram(text) {
+  const patterns = [];
+  const occupied = new Set();
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#") || line === "---") continue;
+    const parts = line.split(/\s+/);
+    if (parts.length < 2) continue;
+    const start = parts[0];
+    const angles = parts[1];
+    const vertices = buildVertices(start, angles);
+    if (!vertices) continue;
+    // Spread the program over the lattice instead of stacking every pattern
+    // on the origin: walk outwards until the cells are free.
+    const placed = placeNearFree(vertices, occupied);
+    for (const cell of placed) occupied.add(cell.q + "," + cell.r);
+    patterns.push({ start, angles, vertices: placed });
+  }
+  return patterns;
+}
+
+function placeNearFree(vertices, occupied) {
+  const fits = (dq, dr) =>
+    vertices.every((cell) => !occupied.has((cell.q + dq) + "," + (cell.r + dr)));
+  for (let radius = 0; radius <= 80; radius += 1) {
+    for (let dq = -radius; dq <= radius; dq += 1) {
+      for (let dr = -radius; dr <= radius; dr += 1) {
+        if (Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr)) !== radius) continue;
+        if (fits(dq, dr)) return vertices.map((cell) => ({ q: cell.q + dq, r: cell.r + dr }));
+      }
+    }
+  }
+  return vertices;
+}
+
+function setStatus(text, kind) {
+  const el = document.getElementById("statusText");
+  el.textContent = text;
+  el.className = kind || "";
+}
+
+function markDirty() {
+  state.dirty = true;
+  document.getElementById("fileName").textContent = state.fileName + " *";
+}
+
+function markClean() {
+  state.dirty = false;
+  document.getElementById("fileName").textContent = state.fileName;
+}
+
+async function openFile() {
+  try {
+    if (window.showOpenFilePicker) {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: "Hexlang", accept: { "text/plain": [".hex", ".hl", ".txt"] } }],
+      });
+      const file = await handle.getFile();
+      const text = await file.text();
+      loadText(text, file.name, handle);
+      return;
+    }
+  } catch (error) {
+    if (error && error.name === "AbortError") return;
+  }
+  document.getElementById("fileInput").click();
+}
+
+function loadText(text, name, handle) {
+  state.patterns = parseProgram(text);
+  state.selected = state.patterns.length - 1;
+  state.fileHandle = handle || null;
+  state.fileName = name || "без имени.hex";
+  resetStroke();
+  renderProgram();
+  updateHud();
+  markClean();
+  draw();
+  setStatus("Открыт " + state.fileName, "ok");
+  document.getElementById("statusInfo").textContent = state.patterns.length + " узоров";
+}
+
+async function saveFile() {
+  const text = programText();
+  if (state.fileHandle) {
+    try {
+      const permission = await state.fileHandle.requestPermission({ mode: "readwrite" });
+      if (permission === "granted") {
+        const writable = await state.fileHandle.createWritable();
+        await writable.write(text);
+        await writable.close();
+        markClean();
+        setStatus("Сохранено", "ok");
+        return;
+      }
+    } catch (error) {
+      /* fall through to download */
+    }
+  }
+  download(text, state.fileName);
+  markClean();
+  setStatus("Скачано " + state.fileName, "ok");
+}
+
+function download(text, name) {
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name.endsWith(".hex") ? name : name + ".hex";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+document.getElementById("fileInput").addEventListener("change", (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => loadText(String(reader.result), file.name, null);
+  reader.readAsText(file);
+  event.target.value = "";
+});
+
+/* drag & drop */
+["dragenter", "dragover"].forEach((type) => {
+  stage.addEventListener(type, (event) => {
+    event.preventDefault();
+    stage.style.outline = "2px dashed #3b7cc4";
+    stage.style.outlineOffset = "-6px";
+  });
+});
+["dragleave", "drop"].forEach((type) => {
+  stage.addEventListener(type, (event) => {
+    event.preventDefault();
+    stage.style.outline = "";
+  });
+});
+stage.addEventListener("drop", (event) => {
+  const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => loadText(String(reader.result), file.name, null);
+  reader.readAsText(file);
+});
+
+/* ------------------------------------------------------------------ */
+/* Run                                                                 */
+/* ------------------------------------------------------------------ */
+async function runProgram() {
+  const output = document.getElementById("output");
+  if (!state.patterns.length) {
+    output.innerHTML = '<div class="note">нет программы</div>';
+    setStatus("Нечего запускать");
+    return;
+  }
+
+  const payload = state.patterns.map((p) => ({ start: p.start, angles: p.angles, per_world: false }));
+  output.innerHTML = '<div class="note">выполняется…</div>';
+  setStatus("Выполняется…", "busy");
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
+  try {
+    const response = await fetch("http://127.0.0.1:8765/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ patterns: payload }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    const data = await response.json();
+    const lines = Array.isArray(data.output) ? data.output : [];
+    output.innerHTML = "";
+    const pre = document.createElement("div");
+    pre.textContent = lines.length ? lines.join("\n") : "(пусто)";
+    output.appendChild(pre);
+    if (!data.ok) {
+      const err = document.createElement("div");
+      err.className = "err";
+      err.textContent = "mishap: " + data.error;
+      output.appendChild(err);
+      setStatus("Ошибка", "err");
+    } else {
+      const stack = document.createElement("div");
+      stack.className = "note";
+      stack.textContent = "stack: [" + (data.stack || []).join(", ") + "] · " + data.steps + " шагов";
+      output.appendChild(stack);
+      setStatus("Готово", "ok");
+    }
+  } catch (error) {
+    clearTimeout(timer);
+    output.innerHTML =
+      '<div class="note">Рантайм не отвечает на 127.0.0.1:8765.<br>' +
+      'Запусти <code>python -m hexlang editor</code> и повтори — тогда программа выполнится.<br>' +
+      'Узоры и файл работают и без него.</div>';
+    setStatus("Без рантайма", "busy");
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Режимы: узоры и код                                                 */
+/* ------------------------------------------------------------------ */
+const SERVER = "http://127.0.0.1:8765";
+const DEFAULT_CODE = `let x = 10;
+print(x * 2);
+
+def add(a, b) {
+    return a + b;
+}
+print(add(2, 3));
+`;
+
+let codeRunning = false;
+
+function setMode(mode) {
+  const isCode = mode === "code";
+  document.getElementById("codePane").hidden = !isCode;
+  document.getElementById("stage").style.display = isCode ? "none" : "";
+  document.querySelector(".side").style.display = isCode ? "none" : "";
+  document.getElementById("modeDraw").classList.toggle("active", !isCode);
+  document.getElementById("modeCode").classList.toggle("active", isCode);
+  document.getElementById("btnRunCode").style.display = isCode ? "" : "none";
+  document.getElementById("btnExample").style.display = isCode ? "" : "none";
+  document.getElementById("modeHint").textContent = isCode
+    ? "текст программы на hexlang (.hl), запуск на сервере"
+    : "рисование узоров мышью";
+}
+
+async function runCode() {
+  if (codeRunning) return;
+  const source = document.getElementById("codeEditor").value;
+  const status = document.getElementById("codeStatus");
+  const output = document.getElementById("codeOutput");
+  const patterns = document.getElementById("codePatterns");
+  if (!source.trim()) {
+    status.textContent = "пустой код";
+    status.className = "code-status err";
+    return;
+  }
+  codeRunning = true;
+  status.textContent = "выполняется…";
+  status.className = "code-status";
+  output.textContent = "";
+  patterns.textContent = "";
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(SERVER + "/api/run-hl", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    const data = await response.json();
+    const lines = Array.isArray(data.output) ? data.output : [];
+    output.textContent = lines.length ? lines.join("\n") : "(нет вывода)";
+    if (Array.isArray(data.patterns) && data.patterns.length) {
+      patterns.textContent = data.patterns.join("\n");
+    }
+    if (!data.ok) {
+      const err = document.createElement("div");
+      err.className = "err";
+      err.textContent = (data.phase === "compile" ? "ошибка компиляции: " : "mishap: ") + data.error;
+      output.appendChild(err);
+      status.textContent = "ошибка";
+      status.className = "code-status err";
+    } else {
+      status.textContent = "готово · " + (data.steps || 0) + " шагов";
+      status.className = "code-status ok";
+    }
+  } catch (error) {
+    clearTimeout(timer);
+    output.innerHTML =
+      '<div class="note">Сервер не отвечает на 127.0.0.1:8765.<br>' +
+      "Studio запускает код через локальный сервер hexlang.<br>" +
+      "Перезапусти ярлык <b>Hexlang Studio</b> — он поднимает сервер сам.</div>";
+    status.textContent = "нет сервера";
+    status.className = "code-status err";
+  } finally {
+    codeRunning = false;
+  }
+}
+
+document.getElementById("modeDraw").addEventListener("click", () => setMode("draw"));
+document.getElementById("modeCode").addEventListener("click", () => setMode("code"));
+document.getElementById("btnRunCode").addEventListener("click", runCode);
+document.getElementById("btnExample").addEventListener("click", () => {
+  document.getElementById("codeEditor").value = DEFAULT_CODE;
+});
+document.getElementById("codeEditor").addEventListener("keydown", (event) => {
+  if (event.key === "Tab") {
+    event.preventDefault();
+    const area = event.target;
+    const start = area.selectionStart;
+    area.value = area.value.slice(0, start) + "    " + area.value.slice(area.selectionEnd);
+    area.selectionStart = area.selectionEnd = start + 4;
+  }
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    runCode();
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* Library                                                             */
+/* ------------------------------------------------------------------ */
+function fillLibrary() {
+  const select = document.getElementById("actionSelect");
+  for (const action of ACTIONS) {
+    const option = document.createElement("option");
+    option.value = action.sig;
+    option.textContent = action.name + " — " + action.arity + "arg";
+    select.appendChild(option);
+  }
+}
+
+function addFromLibrary(sig) {
+  const action = ACTION_BY_SIG.get(sig);
+  if (!action) return;
+  const [start, angles] = sig.split(":");
+  addPattern({ start, angles });
+  setStatus("Добавлено: " + action.name, "ok");
+}
+
+function addNumber() {
+  const input = document.getElementById("numberInput");
+  const raw = input.value.trim();
+  if (!raw) return;
+  const value = Number(raw);
+  if (!Number.isFinite(value)) {
+    setStatus("Не число", "err");
+    return;
+  }
+  try {
+    const pattern = numberLiteral(value);
+    addPattern(pattern);
+    input.value = "";
+    setStatus("Число " + trimNumber(value), "ok");
+  } catch (error) {
+    setStatus(String(error.message || error), "err");
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Wiring                                                              */
+/* ------------------------------------------------------------------ */
+document.getElementById("btnOpen").addEventListener("click", openFile);
+document.getElementById("btnSave").addEventListener("click", saveFile);
+document.getElementById("btnRun").addEventListener("click", runProgram);
+document.getElementById("btnClear").addEventListener("click", () => {
+  state.patterns = [];
+  state.selected = -1;
+  resetStroke();
+  renderProgram();
+  updateHud();
+  markDirty();
+  document.getElementById("output").innerHTML = "";
+  draw();
+});
+document.getElementById("btnZoomIn").addEventListener("click", () => zoomAt(1.25));
+document.getElementById("btnZoomOut").addEventListener("click", () => zoomAt(1 / 1.25));
+document.getElementById("btnZoomReset").addEventListener("click", () => {
+  camera.scale = 1;
+  camera.panX = viewW / 2;
+  camera.panY = viewH / 2;
+  draw();
+  updateHud();
+});
+document.getElementById("btnUp").addEventListener("click", () => movePattern(-1));
+document.getElementById("btnDown").addEventListener("click", () => movePattern(1));
+document.getElementById("btnDel").addEventListener("click", () => removePattern(state.selected));
+document.getElementById("btnOutClear").addEventListener("click", () => {
+  document.getElementById("output").innerHTML = "";
+});
+document.getElementById("actionSelect").addEventListener("change", (event) => {
+  const value = event.target.value;
+  if (value) addFromLibrary(value);
+  event.target.value = "";
+});
+document.getElementById("btnNumber").addEventListener("click", addNumber);
+document.getElementById("numberInput").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") addNumber();
+});
+document.getElementById("helpClose").addEventListener("click", () => {
+  document.getElementById("help").style.display = "none";
+});
+
+function zoomAt(factor) {
+  const next = Math.min(6, Math.max(0.2, camera.scale * factor));
+  const cx = viewW / 2, cy = viewH / 2;
+  const before = screenToWorld(cx, cy);
+  camera.scale = next;
+  const after = screenToWorld(cx, cy);
+  camera.panX += (after.x - before.x) * camera.scale;
+  camera.panY += (after.y - before.y) * camera.scale;
+  draw();
+  updateHud();
+}
+
+window.addEventListener("keydown", (event) => {
+  const tag = event.target && event.target.tagName;
+  if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+    event.preventDefault();
+    saveFile();
+    return;
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "o") {
+    event.preventDefault();
+    openFile();
+    return;
+  }
+  if (event.key === "Enter") {
+    event.preventDefault();
+    const pattern = currentPattern();
+    if (pattern) addPattern(pattern);
+    return;
+  }
+  if (event.key === "Backspace") {
+    event.preventDefault();
+    const s = state.stroke;
+    if (s.directions.length) {
+      s.vertices.pop();
+      s.directions.pop();
+      s.current = s.vertices[s.vertices.length - 1] || null;
+      refreshCurrent();
+      draw();
+    }
+    return;
+  }
+  if (event.key === "Delete") {
+    event.preventDefault();
+    removePattern(state.selected);
+    return;
+  }
+  if (event.key === "+" || event.key === "=") { zoomAt(1.2); return; }
+  if (event.key === "-" || event.key === "_") { zoomAt(1 / 1.2); return; }
+  if (event.key === "0") {
+    camera.scale = 1;
+    camera.panX = viewW / 2;
+    camera.panY = viewH / 2;
+    draw();
+    updateHud();
+  }
+});
+
+new ResizeObserver(resize).observe(stage);
+
+/* boot */
+fillLibrary();
+setMode("draw");
+document.getElementById("codeEditor").value = DEFAULT_CODE;resize();
+renderProgram();
+refreshCurrent();
+updateHud();
+setStatus("Готов");
+</script>
+</body>
+</html>

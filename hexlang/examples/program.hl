@@ -1,0 +1,18 @@
+# Python-like source. Compiles to Hexlang patterns.
+let x = 2 + 3;
+print(x);
+
+let y = x * 4;
+print(y);
+
+if y > 15 {
+    print(1);
+} else {
+    print(0);
+}
+
+let i = 0;
+while i < 3 {
+    print(i);
+    i = i + 1;
+}

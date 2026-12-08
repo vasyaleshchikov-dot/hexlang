@@ -186,10 +186,18 @@ which is a different project. See `LANGUAGE.md` §6 for the full analysis.
 ## Tools
 
 - **VS Code extension** — draw programs on a hex grid, run with `F5`, no
-  terminal. Download `hexlang-0.4.0.vsix` from
-  [Releases](https://github.com/vasyaleshchikov-dot/hexlang/releases) and run
-  `code --install-extension hexlang-0.4.0.vsix`, or build it from `vscode/`:
-  `npm install && npm run compile && npx vsce package`.
+  terminal. One command, no manual download:
+
+  ```powershell
+  code --install-extension "https://github.com/vasyaleshchikov-dot/hexlang/releases/download/v0.4.0/hexlang-0.4.0.vsix"
+  ```
+
+  Or grab the file from [Releases](https://github.com/vasyaleshchikov-dot/hexlang/releases)
+  and run `code --install-extension hexlang-0.4.0.vsix`, or build it from
+  `vscode/`: `npm install && npm run compile && npx vsce package`.
+
+  Inside the editor: `Ctrl+Shift+P` → **Hexlang: Создать программу (пустую)**,
+  draw, then `F5`.
 - **Hexlang Studio** (desktop) — one click: starts the server, opens a window,
   stops the server on close. Two modes: pattern drawing and a `.hl` editor with
   `Ctrl+Enter` to run.

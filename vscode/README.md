@@ -19,14 +19,27 @@ pip install "hexlang @ https://github.com/vasyaleshchikov-dot/hexlang/archive/re
 
 ### Способ 1: готовый `.vsix`
 
-1. Скачайте `hexlang-*.vsix` из раздела Releases.
+Прямая ссылка на файл:
+
+```text
+https://github.com/vasyaleshchikov-dot/hexlang/releases/download/v0.4.0/hexlang-0.4.0.vsix
+```
+
+1. Скачайте файл по ссылке выше (или возьмите из раздела Releases).
 2. В VS Code: `Ctrl+Shift+P` → **Extensions: Install from VSIX…** → выберите файл.
 3. Перезапустите VS Code.
 
-Или из терминала:
+Или из терминала — одной командой, без ручного скачивания:
 
-```bash
-code --install-extension hexlang-0.4.0.vsix
+```powershell
+code --install-extension "https://github.com/vasyaleshchikov-dot/hexlang/releases/download/v0.4.0/hexlang-0.4.0.vsix"
+```
+
+Проверить, что встало:
+
+```powershell
+code --list-extensions --show-versions | Select-String hexlang
+# katana.hexlang@0.4.0
 ```
 
 ### Способ 2: из исходников
@@ -95,4 +108,5 @@ south_east aqaaw
 
 MIT. Поведение рисования вдохновлено
 [Hex Casting](https://github.com/FallingColors/HexMod) (MIT); подробности —
-[`hexlang/editor/NOTICE.md`](../hexlang/editor/NOTICE.md).
+[`editor/NOTICE.md`](https://github.com/vasyaleshchikov-dot/hexlang/blob/main/hexlang/editor/NOTICE.md).
+Репозиторий языка: https://github.com/vasyaleshchikov-dot/hexlang.

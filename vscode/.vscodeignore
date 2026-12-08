@@ -11,3 +11,4 @@ check-real.js
 dump-html.js
 test-extension.js
 package-lock.json
+install.ps1

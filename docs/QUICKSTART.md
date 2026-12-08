@@ -6,11 +6,21 @@
 
 Нужен **Python 3.10+**, сторонних зависимостей нет.
 
+Из репозитория:
+
 ```bash
-pip install hexlang
+pip install "hexlang @ https://github.com/vasyaleshchikov-dot/hexlang/archive/refs/heads/main.zip"
 ```
 
-Если ставите из исходников:
+Или скачайте `hexlang-0.4.0-py3-none-any.whl` из
+[Releases](https://github.com/vasyaleshchikov-dot/hexlang/releases) и поставьте
+его:
+
+```bash
+pip install hexlang-0.4.0-py3-none-any.whl
+```
+
+Или склонируйте репозиторий и запускайте прямо из него:
 
 ```bash
 git clone https://github.com/vasyaleshchikov-dot/hexlang.git

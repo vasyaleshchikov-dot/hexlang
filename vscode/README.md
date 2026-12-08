@@ -6,9 +6,14 @@
 
 ![badge](https://img.shields.io/badge/VS%20Code-%5E1.74-blue)
 
-Нужен установленный **Python 3.10+** и пакет `hexlang` (`pip install hexlang`)
-либо клон репозитория. Если пакет лежит не рядом с проектом, укажите путь в
-настройке `hexlang.root`.
+Нужен установленный **Python 3.10+** и пакет `hexlang`:
+
+```bash
+pip install "hexlang @ https://github.com/vasyaleshchikov-dot/hexlang/archive/refs/heads/main.zip"
+```
+
+Если пакет лежит не рядом с проектом, укажите путь в настройке `hexlang.root`
+(это родитель каталога `hexlang/` с `__init__.py`).
 
 ## Установка
 

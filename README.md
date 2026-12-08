@@ -24,17 +24,20 @@ north_east de         # print  -> 5
 
 Requires **Python 3.10+**. No third-party dependencies.
 
-```bash
-pip install hexlang
-```
-
-Not on PyPI yet — install straight from this repository instead:
+Install straight from this repository:
 
 ```bash
 pip install "hexlang @ https://github.com/vasyaleshchikov-dot/hexlang/archive/refs/heads/main.zip"
 ```
 
-or clone and run in place:
+Or download `hexlang-0.4.0-py3-none-any.whl` from
+[Releases](https://github.com/vasyaleshchikov-dot/hexlang/releases) and install it:
+
+```bash
+pip install hexlang-0.4.0-py3-none-any.whl
+```
+
+Or clone and run in place:
 
 ```bash
 git clone https://github.com/vasyaleshchikov-dot/hexlang.git
@@ -42,14 +45,14 @@ cd hexlang
 python -m hexlang --help
 ```
 
-Optionally, as an editable install:
+Or as an editable install, which is what you want if you plan to change the engine:
 
 ```bash
 pip install -e .
 ```
 
-Prebuilt `hexlang-0.4.0-py3-none-any.whl` and the VS Code extension are attached
-to [Releases](https://github.com/vasyaleshchikov-dot/hexlang/releases).
+`pip install hexlang` will work once the package is published to PyPI; until
+then use one of the routes above.
 
 ---
 
@@ -258,11 +261,16 @@ hexlang/
 
 ## Русский
 
-Кратко: это язык, где исходник — узор на гексагональной сетке. Ставится
-через `pip install hexlang`, без зависимостей, Python 3.10+. Полное описание
-языка — [`hexlang/LANGUAGE.md`](hexlang/LANGUAGE.md), быстрый старт —
-[`docs/QUICKSTART.md`](docs/QUICKSTART.md), документация в духе Hex Book —
-`python -m hexlang book --open`.
+Кратко: это язык, где исходник — узор на гексагональной сетке. Без
+зависимостей, Python 3.10+, ставится из репозитория:
+
+```bash
+pip install "hexlang @ https://github.com/vasyaleshchikov-dot/hexlang/archive/refs/heads/main.zip"
+```
+
+Полное описание языка — [`hexlang/LANGUAGE.md`](hexlang/LANGUAGE.md), быстрый
+старт — [`docs/QUICKSTART.md`](docs/QUICKSTART.md), документация в духе Hex
+Book — `python -m hexlang book --open`.
 
 ---
 
